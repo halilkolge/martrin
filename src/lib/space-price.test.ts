@@ -16,7 +16,7 @@ describe("quoteSpace", () => {
     });
   });
 
-  it("1–8 Aralık için iki hafta birimi hesaplar", () => {
+  it("1–8 Aralık için 15 gün birimi tek birim sayar", () => {
     expect(quoteSpace(prices, "two_weeks", "2026-12-01", "2026-12-08")).toEqual(
       { units: 1, totalKurus: 180_000 },
     );
@@ -35,10 +35,46 @@ describe("quoteSpace", () => {
     );
   });
 
-  it("31 günlük ayı iki ay birimi olarak hesaplar", () => {
+  it("1–31 Aralık aralığını tek takvim ayı olarak hesaplar", () => {
     expect(quoteSpace(prices, "month", "2026-12-01", "2026-12-31")).toEqual({
+      units: 1,
+      totalKurus: 300_000,
+    });
+  });
+
+  it("başlangıca ay ekleyerek takvim ayı sayısını hesaplar", () => {
+    expect(quoteSpace(prices, "month", "2026-12-01", "2027-01-01")).toEqual({
       units: 2,
       totalKurus: 600_000,
+    });
+    expect(quoteSpace(prices, "month", "2026-12-15", "2027-01-14")).toEqual({
+      units: 1,
+      totalKurus: 300_000,
+    });
+    expect(quoteSpace(prices, "month", "2026-12-15", "2027-01-15")).toEqual({
+      units: 2,
+      totalKurus: 600_000,
+    });
+  });
+
+  it("ay sonunu kırparak takvim ayı hesaplar", () => {
+    expect(quoteSpace(prices, "month", "2027-01-31", "2027-02-27")).toEqual({
+      units: 1,
+      totalKurus: 300_000,
+    });
+  });
+
+  it("tek günlük aralığı bir takvim ayı sayar", () => {
+    expect(quoteSpace(prices, "month", "2026-12-01", "2026-12-01")).toEqual({
+      units: 1,
+      totalKurus: 300_000,
+    });
+  });
+
+  it("bir yıla yakın aralığı on iki takvim ayı sayar", () => {
+    expect(quoteSpace(prices, "month", "2026-12-01", "2027-11-30")).toEqual({
+      units: 12,
+      totalKurus: 3_600_000,
     });
   });
 
