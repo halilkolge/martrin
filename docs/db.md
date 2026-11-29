@@ -87,6 +87,8 @@ erDiagram
     boolean digital
     print_option print_option
     integer est_daily_views
+    integer spot_seconds
+    integer spots_per_hour
     space_status status
     timestamptz created_at
   }
@@ -141,7 +143,7 @@ erDiagram
 - `users`: rol, görünen ad, benzersiz küçük harf e-posta, isteğe bağlı benzersiz telefon ve kimlik sağlayıcısının ileride dolduracağı nullable parola hash'i.
 - `sessions`, `accounts`, `verifications`, `rate_limits` (#10, Better Auth 1.7): oturumlar, giriş yöntemleri (e-posta + şifre için `provider_id = credential`; şifre özeti `accounts.password`'ta, düz şifre hiçbir yerde tutulmaz), şifre sıfırlama gibi tek kullanımlık token'lar ve hız sınırı sayaçları. Kullanıcı silinince oturum ve hesap kayıtları cascade ile silinir. `users.password_hash` kullanılmaz; Better Auth şifreyi `accounts` tablosunda tutar. `users.email_verified` ve `users.image` Better Auth çekirdek alanlarıdır.
 - `influencer_profiles`, `influencer_platforms`, `packages`: üretici profili, sosyal hesap ve paket kataloğu. Profil silinince alt kayıtları cascade ile silinir.
-- `spaces`, `space_prices`: fiziksel/dijital reklam alanları, WGS84 noktası ve GIST konum indeksi, satış birimi fiyatı. `spaces.created_at` oluşturulma zamanını `timestamptz` olarak tutar; fiyatlar alanla cascade silinir.
+- `spaces`, `space_prices`: fiziksel/dijital reklam alanları, WGS84 noktası ve GIST konum indeksi, satış birimi fiyatı. `spaces.created_at` oluşturulma zamanını `timestamptz` olarak tutar; fiyatlar alanla cascade silinir. Dijital ekranlarda `spaces.spot_seconds` (spot süresi, saniye) ve `spaces.spots_per_hour` (saatlik gösterim) tutulur; diğer alanlarda boştur, doluysa 0'dan büyük olmalıdır (#24). Fiyat birimlerini yalnız alanın sahibi (`owner_id`) düzenleyebilir.
 - `orders`, `order_items`, `payments`, `proofs`: sipariş, alan veya paket satırı, ödeme ve yayın kanıtı. Sipariş kalemleri sipariş silinince cascade silinir; ancak bağlı ödeme varsa `payments.order_id` restrict nedeniyle sipariş silinemez. Kalem silinince kanıtlar cascade silinir.
 
 Tekillik kuralları: `users.email` küçük harfli olmalı ve benzersizdir; `users.phone`, `influencer_profiles.user_id`, `influencer_profiles.handle` benzersizdir. Platform başına profil, profil başına paket adı ve alan başına fiyat birimi bileşimleri de benzersizdir.
