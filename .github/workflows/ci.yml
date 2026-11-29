@@ -32,6 +32,10 @@ jobs:
       - name: Bağımlılıkları kur
         run: pnpm install --frozen-lockfile
 
+      # Better Auth gizli anahtarı her koşuda yeniden üretilir; repoda sabit değer tutulmaz.
+      - name: Test için kimlik doğrulama anahtarı üret
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
       - name: Biçim kontrolü
         run: pnpm format:check
 
@@ -67,6 +71,7 @@ jobs:
           - 5432:5432
     env:
       DATABASE_URL: postgres://martrin:martrin@localhost:5432/martrin
+      BETTER_AUTH_URL: http://localhost:3000
     steps:
       - name: Depoyu çek
         uses: actions/checkout@v7
@@ -82,6 +87,10 @@ jobs:
 
       - name: Bağımlılıkları kur
         run: pnpm install --frozen-lockfile
+
+      # Better Auth gizli anahtarı her koşuda yeniden üretilir; repoda sabit değer tutulmaz.
+      - name: Test için kimlik doğrulama anahtarı üret
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
 
       - name: Playwright Chromium kur
         run: pnpm exec playwright install --with-deps chromium
@@ -121,6 +130,7 @@ jobs:
           - 5432:5432
     env:
       DATABASE_URL: postgres://martrin:martrin@localhost:5432/martrin
+      BETTER_AUTH_URL: http://localhost:3000
     steps:
       - name: Depoyu çek
         uses: actions/checkout@v7
@@ -133,6 +143,8 @@ jobs:
           cache: pnpm
       - name: Bağımlılıkları kur
         run: pnpm install --frozen-lockfile
+      - name: Test için kimlik doğrulama anahtarı üret
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
       - name: Göçleri uygula
         run: pnpm db:migrate
       - name: Örnek veriyi ekle
