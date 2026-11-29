@@ -8,6 +8,7 @@ import { influencerPlatforms, packages } from "./schema/influencers";
 import { orderItems, orders } from "./schema/orders";
 import { spacePrices, spaces } from "./schema/spaces";
 import { influencerProfiles, users } from "./schema/users";
+import { seedTestUsers } from "./seed-test-users";
 import {
   profilePackages,
   profilePlatforms,
@@ -216,6 +217,7 @@ export async function seedDatabase(): Promise<void> {
         },
       ]);
     }
+    await seedTestUsers();
   } finally {
     await sql.end();
   }

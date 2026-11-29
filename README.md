@@ -282,7 +282,7 @@ Yerel PostgreSQL + PostGIS veritabanını başlatıp ilk şemayı ve örnek veri
 pnpm db:up && pnpm db:migrate && pnpm db:seed
 ```
 
-`DATABASE_URL` varsayılanı `.env.example` dosyasında bulunur. Veritabanı entegrasyon testleri `pnpm test:db` ile ayrıca çalıştırılır.
+Seed her rol için giriş yapılabilen bir test hesabı da ekler; liste ve şifre [docs/test-kullanicilari.md](docs/test-kullanicilari.md) dosyasında (canlıya çıkmadan silinecek). `DATABASE_URL` varsayılanı `.env.example` dosyasında bulunur. Veritabanı entegrasyon testleri `pnpm test:db` ile ayrıca çalıştırılır.
 
 Makinende 5432'yi başka bir PostgreSQL kullanıyorsa DB_PORT=55432 yap. DATABASE_URL içindeki portu da 55432 olarak güncelle.
 

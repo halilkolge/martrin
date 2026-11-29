@@ -26,7 +26,7 @@ Issue'da "Ajan görevi" bölümü yoksa **kod yazma**. Issue'ya "Ajan görevi ek
 1. `main` dalına doğrudan commit ya da push yapma. Force push yapma.
 2. Issue kapsamı dışında kod değiştirme. Fark ettiğin başka sorunları PR açıklamasındaki **Ek bulgular** bölümüne yaz.
 3. Testi silme, atlama (`skip`, `only`, `xit`) ya da gevşetme. Lint ya da tip kuralını kapatma. `any`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable` kullanma.
-4. Gizli anahtar, şifre, token ya da `.env` dosyası commit etme. Yalnızca `.env.example` güncellenir.
+4. Gizli anahtar, şifre, token ya da `.env` dosyası commit etme. Yalnızca `.env.example` güncellenir. Tek istisna: `docs/test-kullanicilari.md`'deki yerel rol test hesaplarının ortak şifresi (proje sahibi kararı, 29.11.2026); bu hesaplar canlıya çıkmadan silinir (#73). Başka şifre ekleme.
 5. Issue izin vermiyorsa yeni paket ekleme. Gerekiyorsa dur ve PR'da gerekçesini yaz.
 6. Var olmayan bir API, paket sürümü ya da fonksiyon uydurma. Emin değilsen paketin kendi dokümanına bak. Bulamazsan PR'da "doğrulanamadı" diye belirt.
 7. Bir EVAL maddesi geçmediyse işi bitti diye raporlama. Geçmeyen maddeyi olduğu gibi yaz.
