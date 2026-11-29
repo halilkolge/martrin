@@ -14,6 +14,18 @@ export const userRows = [
   ["ece@martrin.example", "influencer", "Ece Tunç"],
 ] as const;
 
+// Rol test hesapları (#109). Şifre bilerek repoda açık (proje sahibi kararı, AGENTS.md §3.4 istisnası).
+// CANLIYA ÇIKMADAN SİLİNECEK (#73). Liste: docs/test-kullanicilari.md
+export const TEST_USER_PASSWORD = "Martrin-Test-2026";
+
+export const testUserRows = [
+  ["test.reklamveren@martrin.example", "advertiser", "Test Reklam Veren"],
+  ["test.influencer@martrin.example", "influencer", "Test Influencer"],
+  ["test.alansahibi@martrin.example", "space_owner", "Test Alan Sahibi"],
+  ["test.ajans@martrin.example", "agency", "Test Ajans"],
+  ["test.yonetici@martrin.example", "admin", "Test Yönetici"],
+] as const;
+
 export const profiles = [
   [
     "elifmutfakta",
@@ -271,7 +283,7 @@ export const spaceRows = [
 ] as const;
 
 export const SEED_COUNTS = {
-  users: userRows.length,
+  users: userRows.length + testUserRows.length,
   spaces: spaceRows.length,
   packages: Object.values(profilePackages).reduce(
     (count, rows) => count + rows.length,
