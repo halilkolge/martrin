@@ -16,18 +16,24 @@ export function SpaceMap({
   spaces,
   selectedId,
   onSelect,
+  center = [39, 35],
+  zoom = 5,
+  className = "h-[420px]",
 }: {
-  spaces: SpaceCard[];
+  spaces: Pick<SpaceCard, "id" | "title" | "lat" | "lng">[];
   selectedId?: string;
-  onSelect: (id: string) => void;
+  onSelect?: (id: string) => void;
+  center?: [number, number];
+  zoom?: number;
+  className?: string;
 }) {
   return (
     <div className="grid gap-2">
       <MapContainer
-        center={[39, 35]}
-        zoom={5}
+        center={center}
+        zoom={zoom}
         scrollWheelZoom={false}
-        className="h-[420px] w-full rounded-2xl"
+        className={`${className} w-full rounded-2xl`}
         aria-label="Reklam alanlarının haritası"
       >
         <TileLayer
@@ -39,7 +45,7 @@ export function SpaceMap({
             key={space.id}
             position={[space.lat, space.lng]}
             icon={markerIcon}
-            eventHandlers={{ click: () => onSelect(space.id) }}
+            eventHandlers={{ click: () => onSelect?.(space.id) }}
             title={space.title}
             keyboard
             alt={`${space.title}${selectedId === space.id ? ", seçili" : ""}`}

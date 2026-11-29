@@ -1,9 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { formatTRY } from "@/lib/format-try";
 import type { SpaceCard as SpaceCardData } from "@/server/spaces/search";
 
-const UNIT_LABELS: Record<string, string> = {
+export const UNIT_LABELS: Record<string, string> = {
   day: "gün",
   week: "hafta",
   two_weeks: "15 gün",
@@ -11,7 +12,7 @@ const UNIT_LABELS: Record<string, string> = {
   spot: "spot",
   event: "etkinlik",
 };
-const TYPE_LABELS: Record<SpaceCardData["type"], string> = {
+export const TYPE_LABELS: Record<SpaceCardData["type"], string> = {
   billboard: "Billboard",
   megalight: "Megalight",
   clp: "Durak / CLP",
@@ -61,7 +62,12 @@ export function SpaceCard({
       </div>
       <div className="grid min-w-0 gap-1 px-1">
         <h2 className="truncate font-display text-[17px] font-medium">
-          {space.title}
+          <Link
+            href={`/alan/${space.id}`}
+            className="hover:underline focus-visible:underline"
+          >
+            {space.title}
+          </Link>
         </h2>
         <p className="text-[13.5px] text-muted">
           {space.city} · {space.district}

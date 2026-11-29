@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { ComponentProps } from "react";
 
-import type { SpaceCard } from "@/server/spaces/search";
+import type { SpaceMap as SpaceMapComponent } from "./space-map";
 
 const SpaceMap = dynamic(
   () => import("./space-map").then((module) => module.SpaceMap),
@@ -17,10 +18,8 @@ const SpaceMap = dynamic(
   },
 );
 
-export function SpaceMapLoader(props: {
-  spaces: SpaceCard[];
-  selectedId?: string;
-  onSelect: (id: string) => void;
-}) {
+export function SpaceMapLoader(
+  props: ComponentProps<typeof SpaceMapComponent>,
+) {
   return <SpaceMap {...props} />;
 }
