@@ -15,7 +15,14 @@ test.describe("influencer detayı", () => {
     await expect(
       page.getByRole("heading", { name: "Elif Karaca", level: 1 }),
     ).toBeVisible();
-    await expect(page.getByText("₺38.000", { exact: true })).toBeVisible();
+    const sidebar = page.getByRole("complementary");
+    await expect(sidebar.getByText("₺38.000", { exact: true })).toBeVisible();
+    const cheapestPackage = sidebar
+      .getByRole("heading", { name: "Paketler" })
+      .locator("xpath=following-sibling::div[1]");
+    await expect(
+      cheapestPackage.getByText("₺38.000", { exact: true }),
+    ).toHaveText("₺38.000");
     const platforms = page.getByRole("region", { name: "Platformlar" });
     await expect(platforms).toContainText("Instagram");
     await expect(platforms).toContainText("TikTok");
