@@ -14,6 +14,14 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: "**/space-prices.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // Herkese açık alan listesini geçici olarak değiştiren testler; sayım yapan testlerle yarışmasın diye en sonda.
+      name: "chromium-public-writes",
+      testMatch: "**/space-prices.spec.ts",
+      dependencies: ["chromium"],
       use: { ...devices["Desktop Chrome"] },
     },
   ],
