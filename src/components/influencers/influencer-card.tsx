@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 
 import { SocialIcon, Verified } from "@/components/icons";
@@ -100,12 +101,12 @@ export function InfluencerCard({
         >
           <span aria-hidden="true">♡</span>
         </button>
-        <a
-          href="/influencerlar"
+        <Link
+          href={`/influencer/${influencer.handle}`}
           className="grid min-h-11 flex-1 place-items-center rounded-2xl bg-lime px-3 text-center font-display text-[15px] font-medium hover:brightness-95"
         >
           Teklif al
-        </a>
+        </Link>
       </div>
     </article>
   );
