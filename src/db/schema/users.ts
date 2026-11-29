@@ -29,6 +29,9 @@ export const users = pgTable(
     passwordHash: text("password_hash"),
     role: userRole("role").notNull(),
     displayName: text("display_name").notNull(),
+    // Better Auth çekirdek alanları (#10).
+    emailVerified: boolean("email_verified").notNull().default(false),
+    image: text("image"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

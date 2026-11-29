@@ -1,0 +1,49 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+
+import { db } from "@/db/client";
+import * as schema from "@/db/schema";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth-schemas";
+import { logger } from "@/lib/logger";
+
+/** Martrin kimlik doğrulaması (#10a): e-posta + şifre, oturum, hız sınırı. */
+export const auth = betterAuth({
+  database: drizzleAdapter(db, { provider: "pg", schema, usePlural: true }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: MIN_PASSWORD_LENGTH,
+    maxPasswordLength: MAX_PASSWORD_LENGTH,
+    autoSignIn: true,
+    requireEmailVerification: false,
+    revokeSessionsOnPasswordReset: true,
+    // shortcut: e-posta servisi yok; bağlantı yalnız geliştirmede loglanır, #100'de gerçek gönderim gelir.
+    sendResetPassword: async ({ url }) => {
+      if (process.env.NODE_ENV === "production") {
+        logger.warn("Şifre sıfırlama e-postası gönderilemedi: servis yok.");
+        return;
+      }
+      logger.info("Şifre sıfırlama bağlantısı (yalnız geliştirme)", { url });
+    },
+  },
+  user: {
+    fields: { name: "displayName" },
+    additionalFields: {
+      // Rol istemciden alınmaz; her yeni hesap reklam veren olarak açılır (#11 rolleri yönetir).
+      role: { type: "string", input: false, defaultValue: "advertiser" },
+    },
+  },
+  session: { expiresIn: 60 * 60 * 24 * 30 },
+  // shortcut: IP, istemcinin değiştirebildiği x-forwarded-for'dan okunuyor; başlık değiştirilerek
+  // hız sınırı atlatılabilir. Barındırma seçilince güvenilir başlık/proxy ayarlanmalı (canlı öncesi şart, #101).
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/request-password-reset": { window: 300, max: 3 },
+    },
+  },
+  advanced: { database: { generateId: "uuid" } },
+  plugins: [nextCookies()],
+});

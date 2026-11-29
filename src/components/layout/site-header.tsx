@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { LogoMark } from "@/components/brand/logo-mark";
 
+import { HeaderAccount } from "./header-account";
+
 const NAV_LINKS = [
   { href: "#", label: "Keşfet" },
   { href: "#", label: "Reklam alanları" },
@@ -71,14 +73,7 @@ export function SiteHeader() {
             </svg>
             Sepet
           </Link>
-          <span className="hidden items-center gap-3 pl-2 sm:flex">
-            <span className="hidden whitespace-nowrap font-display text-[15px] md:block">
-              Yöre Kahve
-            </span>
-            <span className="grid size-11 place-items-center rounded-full bg-violet font-display font-semibold text-ink">
-              YK
-            </span>
-          </span>
+          <HeaderAccount />
         </div>
       </div>
 
