@@ -21,6 +21,8 @@ export type SpaceDetail = {
   digital: boolean;
   printOption: (typeof spaces.printOption.enumValues)[number];
   estDailyViews: number;
+  spotSeconds: number | null;
+  spotsPerHour: number | null;
   prices: {
     unit: (typeof spacePrices.unit.enumValues)[number];
     priceKurus: number;
@@ -46,6 +48,8 @@ export async function getSpaceById(id: string): Promise<SpaceDetail | null> {
       digital: spaces.digital,
       printOption: spaces.printOption,
       estDailyViews: spaces.estDailyViews,
+      spotSeconds: spaces.spotSeconds,
+      spotsPerHour: spaces.spotsPerHour,
     })
     .from(spaces)
     .where(and(eq(spaces.id, id), eq(spaces.status, "active")))
