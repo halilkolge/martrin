@@ -6,54 +6,9 @@ import { useState } from "react";
 import { Chip } from "@/components/ui/chip";
 import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
+import { CITIES, NICHES, PLATFORMS, SKILLS } from "@/lib/influencer-options";
 import { type InfluencerSearchParams } from "@/lib/search-params";
 
-const CITIES = [
-  "İstanbul",
-  "İzmir",
-  "Ankara",
-  "Antalya",
-  "Nevşehir",
-  "Bursa",
-  "Eskişehir",
-];
-const NICHES = [
-  "Yemek & Tarif",
-  "Moda & Stil",
-  "Teknoloji",
-  "Spor & Sağlık",
-  "Seyahat",
-  "Oyun & Canlı Yayın",
-  "Lifestyle",
-  "Komedi",
-];
-const SKILLS = [
-  "Reels",
-  "Ürün incelemesi",
-  "Kutu açılışı",
-  "YouTube entegrasyon",
-  "Ürün yerleşimi",
-  "Mekân tanıtımı",
-  "Mağaza ziyareti",
-  "Vlog",
-  "Canlı yayın",
-  "Skeç",
-  "Seri içerik",
-  "Tarif videosu",
-  "Kombin önerisi",
-  "İndirim kodu",
-  "Çekiliş",
-  "Uzun dönem iş birliği",
-];
-const PLATFORMS = [
-  ["instagram", "Instagram"],
-  ["tiktok", "TikTok"],
-  ["youtube", "YouTube"],
-  ["x", "X"],
-  ["linkedin", "LinkedIn"],
-  ["twitch", "Twitch"],
-  ["kick", "Kick"],
-] as const;
 const FOLLOWERS = [
   ["", "5 B"],
   ["50000", "50 B"],
