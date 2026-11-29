@@ -53,7 +53,11 @@ Son alınan ürün kararları:
 - "15 gün" birimi 15 gün sayılır (`two_weeks` anahtarı, değeri 15).
 - Para kuruş cinsinden tamsayı tutulur (`priceKurus`), ekranda yalnız `formatTRY` ile gösterilir.
 
-Açık PR: **#93 "[E3.6] Alan detay sayfası (Claude sürümü)"** (`feat/28-space-detail-v2`). #28 zaten #91 ile birleşti. Bu PR'ı repo sahibine sormadan birleştirme, kapatma ya da değiştirme.
+#93 "[E3.6] Alan detay sayfası (Claude sürümü)" aynı iş için paralel açılmış, birleştirilmeden kapatıldı; #28 #91 ile birleşti. Kapalı PR'ları yeniden açma.
+
+Henüz giriş/oturum yok; bütün sayfalar herkese açık ve salt okuma. "Teklif al" ve "Sepete ekle" yalnız `/giris?next=…` adresine gider.
+
+Küçük takip notları: influencer ve alan detay sayfalarında `generateMetadata` ile sayfa aynı sorguyu iki kez çalıştırıyor (React `cache()` ile teke inebilir). #28 issue'sundaki fiyat sözleşmesi metni yukarıdaki kararlara göre eskidi.
 
 ## 3. Sıradaki işler
 
@@ -66,6 +70,8 @@ Açık issue'ların hiçbirinde henüz **"Ajan görevi"** bölümü yok. AGENTS.
    - #69 SEO ve analitik (yeşil), #71 PWA (yeşil).
 2. `docs/agent-task-template.md` şablonuyla issue için bir "Ajan görevi" taslağı yaz: bağlam, kesin yasaklar, kapsam, dosyalar, adımlar, veri sözleşmesi, numaralı **EVAL** tablosu, **DoD**. Her EVAL maddesi bir komutla ya da testle kanıtlanabilir olmalı. Taslağı bana göster. Onaylarsam issue'ya ekle.
 3. Sonra uygula (bölüm 5'teki akış).
+
+Asıl darboğaz #10 Kayıt ve giriş (`risk: kırmızı`). Paneller, sepet, sipariş, teklif ve başvuruların çoğu ona bağlı. Kırmızı işlerin kimin tarafından, nasıl yazılacağı repo sahibinin kararıdır; sormadan başlama.
 
 **Asla yapma:** `risk: kırmızı` (giriş, şifre, oturum, yetki, ödeme, emanet, komisyon, IBAN/TCKN, gizli anahtar, güvenlik testi) ve `insan işi` etiketli işlere kod yazma. Böyle bir iş seçilirse dur ve bana söyle. Sarı ya da yeşil bir işte kırmızı kapsamlı koda dokunman gerekirse de dur.
 
