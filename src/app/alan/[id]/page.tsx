@@ -21,9 +21,18 @@ export async function generateMetadata({
   if (!UUID_PATTERN.test(id)) return { title: "Reklam alanı" };
 
   const space = await getSpace(id);
-  return space
-    ? { title: space.title, description: `${space.city} · ${space.district}` }
-    : { title: "Reklam alanı" };
+  if (!space) return { title: "Reklam alanı" };
+  const description = `${space.city} · ${space.district}`;
+  return {
+    title: space.title,
+    description,
+    alternates: { canonical: `/alan/${space.id}` },
+    openGraph: {
+      title: space.title,
+      description,
+      ...(space.photoUrl ? { images: [space.photoUrl] } : {}),
+    },
+  };
 }
 
 export default async function SpaceDetailPage({ params }: PageProps) {

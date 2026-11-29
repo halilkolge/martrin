@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { InfluencerCard } from "@/components/influencers/influencer-card";
@@ -9,6 +10,12 @@ import { parseInfluencerSearchParams } from "@/lib/search-params";
 import { searchInfluencers } from "@/server/influencers/search";
 
 export const dynamic = "force-dynamic";
+
+// Filtreli adresler (ör. ?city=İzmir) aynı listenin kopyası sayılır; kanonik adres sorgusuz.
+export const metadata: Metadata = {
+  title: "Influencer'lar | Martrin",
+  alternates: { canonical: "/influencerlar" },
+};
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
