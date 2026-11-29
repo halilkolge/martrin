@@ -47,6 +47,11 @@ export function OwnedSpaces({ spaces }: { spaces: OwnedSpaceSummary[] }) {
               <Badge variant={STATUS[space.status].variant}>
                 {STATUS[space.status].label}
               </Badge>
+              {space.status === "rejected" && space.rejectionReason ? (
+                <p className="col-span-2 text-[13px] text-muted">
+                  Red gerekçesi: {space.rejectionReason}
+                </p>
+              ) : null}
               <span className="col-span-2 flex flex-wrap gap-4 text-[14px]">
                 <Link
                   href={`/panel/satici/alanlar/${space.id}/fiyatlar`}
