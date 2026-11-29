@@ -9,7 +9,9 @@ import postgres from "postgres";
 const sql = postgres(
   process.env.DATABASE_URL ??
     "postgres://martrin:martrin@localhost:5432/martrin",
-  { max: 1 },
+  // Boşta kalınca kendiliğinden kapanır: afterAll'da kapatmak, aynı işçinin
+  // dosyadan sonra alacağı testleri kapalı bağlantıyla bırakıyordu.
+  { max: 1, idle_timeout: 5 },
 );
 // Seed'deki rol test hesapları (docs/test-kullanicilari.md, #109).
 const OWNER = "test.alansahibi@martrin.example";
@@ -161,6 +163,5 @@ test.describe("alan fiyat birimleri", () => {
   test.afterAll(async () => {
     if (createdSpaces.length)
       await sql`delete from spaces where id in ${sql(createdSpaces)}`;
-    await sql.end();
   });
 });
