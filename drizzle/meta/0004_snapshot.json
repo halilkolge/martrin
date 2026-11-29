@@ -112,12 +112,8 @@
           "name": "accounts_user_id_users_id_fk",
           "tableFrom": "accounts",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -165,9 +161,7 @@
         "rate_limits_key_unique": {
           "name": "rate_limits_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "key"
-          ]
+          "columns": ["key"]
         }
       },
       "policies": {},
@@ -252,12 +246,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -267,9 +257,7 @@
         "sessions_token_unique": {
           "name": "sessions_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -430,12 +418,8 @@
           "name": "influencer_platforms_profile_id_influencer_profiles_id_fk",
           "tableFrom": "influencer_platforms",
           "tableTo": "influencer_profiles",
-          "columnsFrom": [
-            "profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["profile_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -445,10 +429,7 @@
         "influencer_platforms_profile_platform_unique": {
           "name": "influencer_platforms_profile_platform_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "profile_id",
-            "platform"
-          ]
+          "columns": ["profile_id", "platform"]
         }
       },
       "policies": {},
@@ -543,12 +524,8 @@
           "name": "packages_profile_id_influencer_profiles_id_fk",
           "tableFrom": "packages",
           "tableTo": "influencer_profiles",
-          "columnsFrom": [
-            "profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["profile_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -558,10 +535,7 @@
         "packages_profile_title_unique": {
           "name": "packages_profile_title_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "profile_id",
-            "title"
-          ]
+          "columns": ["profile_id", "title"]
         }
       },
       "policies": {},
@@ -644,12 +618,8 @@
           "name": "order_items_order_id_orders_id_fk",
           "tableFrom": "order_items",
           "tableTo": "orders",
-          "columnsFrom": [
-            "order_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["order_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -657,12 +627,8 @@
           "name": "order_items_space_id_spaces_id_fk",
           "tableFrom": "order_items",
           "tableTo": "spaces",
-          "columnsFrom": [
-            "space_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["space_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -670,12 +636,8 @@
           "name": "order_items_package_id_packages_id_fk",
           "tableFrom": "order_items",
           "tableTo": "packages",
-          "columnsFrom": [
-            "package_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["package_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -754,12 +716,8 @@
           "name": "orders_advertiser_id_users_id_fk",
           "tableFrom": "orders",
           "tableTo": "users",
-          "columnsFrom": [
-            "advertiser_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["advertiser_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -831,12 +789,8 @@
           "name": "payments_order_id_orders_id_fk",
           "tableFrom": "payments",
           "tableTo": "orders",
-          "columnsFrom": [
-            "order_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["order_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -931,12 +885,8 @@
           "name": "proofs_order_item_id_order_items_id_fk",
           "tableFrom": "proofs",
           "tableTo": "order_items",
-          "columnsFrom": [
-            "order_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["order_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -984,12 +934,8 @@
           "name": "space_prices_space_id_spaces_id_fk",
           "tableFrom": "space_prices",
           "tableTo": "spaces",
-          "columnsFrom": [
-            "space_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["space_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -999,10 +945,7 @@
         "space_prices_space_unit_unique": {
           "name": "space_prices_space_unit_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "space_id",
-            "unit"
-          ]
+          "columns": ["space_id", "unit"]
         }
       },
       "policies": {},
@@ -1143,12 +1086,8 @@
           "name": "spaces_owner_id_users_id_fk",
           "tableFrom": "spaces",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1298,12 +1237,8 @@
           "name": "influencer_profiles_user_id_users_id_fk",
           "tableFrom": "influencer_profiles",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1313,16 +1248,12 @@
         "influencer_profiles_user_id_unique": {
           "name": "influencer_profiles_user_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
+          "columns": ["user_id"]
         },
         "influencer_profiles_handle_unique": {
           "name": "influencer_profiles_handle_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "handle"
-          ]
+          "columns": ["handle"]
         }
       },
       "policies": {},
@@ -1422,16 +1353,12 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         },
         "users_phone_unique": {
           "name": "users_phone_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "phone"
-          ]
+          "columns": ["phone"]
         }
       },
       "policies": {},
@@ -1461,10 +1388,7 @@
     "public.item_type": {
       "name": "item_type",
       "schema": "public",
-      "values": [
-        "space",
-        "package"
-      ]
+      "values": ["space", "package"]
     },
     "public.order_status": {
       "name": "order_status",
@@ -1483,63 +1407,32 @@
     "public.payment_status": {
       "name": "payment_status",
       "schema": "public",
-      "values": [
-        "initiated",
-        "held",
-        "released",
-        "refunded",
-        "failed"
-      ]
+      "values": ["initiated", "held", "released", "refunded", "failed"]
     },
     "public.proof_kind": {
       "name": "proof_kind",
       "schema": "public",
-      "values": [
-        "photo",
-        "video",
-        "link",
-        "screenshot"
-      ]
+      "values": ["photo", "video", "link", "screenshot"]
     },
     "public.proof_status": {
       "name": "proof_status",
       "schema": "public",
-      "values": [
-        "submitted",
-        "approved",
-        "rejected"
-      ]
+      "values": ["submitted", "approved", "rejected"]
     },
     "public.price_unit": {
       "name": "price_unit",
       "schema": "public",
-      "values": [
-        "day",
-        "week",
-        "two_weeks",
-        "month",
-        "spot",
-        "event"
-      ]
+      "values": ["day", "week", "two_weeks", "month", "spot", "event"]
     },
     "public.print_option": {
       "name": "print_option",
       "schema": "public",
-      "values": [
-        "included",
-        "extra",
-        "advertiser"
-      ]
+      "values": ["included", "extra", "advertiser"]
     },
     "public.space_status": {
       "name": "space_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "pending",
-        "active",
-        "rejected"
-      ]
+      "values": ["draft", "pending", "active", "rejected"]
     },
     "public.space_type": {
       "name": "space_type",
@@ -1558,22 +1451,12 @@
     "public.gender": {
       "name": "gender",
       "schema": "public",
-      "values": [
-        "female",
-        "male",
-        "other"
-      ]
+      "values": ["female", "male", "other"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "advertiser",
-        "influencer",
-        "space_owner",
-        "agency",
-        "admin"
-      ]
+      "values": ["advertiser", "influencer", "space_owner", "agency", "admin"]
     }
   },
   "schemas": {},
