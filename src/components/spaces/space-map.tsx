@@ -21,11 +21,13 @@ export function SpaceMap({
   selectedId?: string;
   onSelect: (id: string) => void;
 }) {
+  const singleSpace = spaces.length === 1 ? spaces[0] : undefined;
+
   return (
     <div className="grid gap-2">
       <MapContainer
-        center={[39, 35]}
-        zoom={5}
+        center={singleSpace ? [singleSpace.lat, singleSpace.lng] : [39, 35]}
+        zoom={singleSpace ? 13 : 5}
         scrollWheelZoom={false}
         className="h-[420px] w-full rounded-2xl"
         aria-label="Reklam alanlarının haritası"

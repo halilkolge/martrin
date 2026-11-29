@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { formatTRY } from "@/lib/format-try";
 import type { SpaceCard as SpaceCardData } from "@/server/spaces/search";
@@ -61,7 +62,12 @@ export function SpaceCard({
       </div>
       <div className="grid min-w-0 gap-1 px-1">
         <h2 className="truncate font-display text-[17px] font-medium">
-          {space.title}
+          <Link
+            href={`/alan/${space.id}`}
+            className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          >
+            {space.title}
+          </Link>
         </h2>
         <p className="text-[13.5px] text-muted">
           {space.city} · {space.district}
