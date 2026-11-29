@@ -304,6 +304,8 @@ pnpm format
 pnpm format:check
 ```
 
+Satır sonları `.gitattributes` ile LF'e sabitlidir; Windows'ta da dosyalar LF açılır. Bu dosya gelmeden önce Windows'ta klonladıysan dosyalar CRLF kalmış olabilir ve `pnpm format:check` her dosyada uyarı verir. Bir kez `git rm --cached -r . -q && git reset --hard` çalıştırarak dosyaları LF olarak yeniden aç. **Dikkat:** `git reset --hard` commit'lenmemiş değişiklikleri siler; önce commit'le ya da `git stash` ile kenara al.
+
 Uçtan uca testler ilk çalıştırmada Chromium tarayıcısını ister: `pnpm exec playwright install chromium`.
 
 ### Hata izleme
