@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo-mark";
 
 import { HeaderAccount } from "./header-account";
+import { PanelLinks } from "./panel-links";
 
 const NAV_LINKS = [
   { href: "#", label: "Keşfet" },
@@ -10,15 +11,6 @@ const NAV_LINKS = [
   { href: "#", label: "Influencer'lar" },
   { href: "#", label: "İlanlar & ihaleler" },
   { href: "#", label: "Ücretler" },
-] as const;
-
-const PANEL_LINKS = [
-  { href: "#", label: "Reklam veren paneli" },
-  { href: "#", label: "Satıcı paneli" },
-  { href: "#", label: "Ekibim" },
-  { href: "#", label: "Kazanç defteri" },
-  { href: "#", label: "İletişim" },
-  { href: "#", label: "Yönetim" },
 ] as const;
 
 /** Koyu zeminli site başlığı. Prototipteki menü metinleriyle kurulur. */
@@ -80,7 +72,7 @@ export function SiteHeader() {
       <div className="border-t border-white/10 xl:hidden">
         <nav aria-label="Mobil menü" className="overflow-x-auto">
           <ul className="flex gap-5 whitespace-nowrap px-4 py-3 font-display text-sm sm:px-8">
-            {[...NAV_LINKS, ...PANEL_LINKS].map((link) => (
+            {NAV_LINKS.map((link) => (
               <li key={link.label}>
                 <Link
                   href={link.href}
@@ -90,6 +82,7 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <PanelLinks />
           </ul>
         </nav>
       </div>

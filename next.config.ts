@@ -7,14 +7,16 @@ import type { NextConfig } from "next";
 const disableTurboCache = process.env.MARTRIN_DISABLE_TURBO_CACHE === "1";
 
 const nextConfig: NextConfig = {
-  ...(disableTurboCache
-    ? {
-        experimental: {
+  experimental: {
+    // forbidden() ile gerçek 403 için (#11, proje sahibi kararı); Next 16'da hâlâ deneysel.
+    authInterrupts: true,
+    ...(disableTurboCache
+      ? {
           turbopackFileSystemCacheForBuild: false,
           turbopackFileSystemCacheForDev: false,
-        },
-      }
-    : {}),
+        }
+      : {}),
+  },
   // Next PWA rehberi: service worker hiç önbelleğe alınmasın ve yalnız kendi kökeninden script yüklesin.
   async headers() {
     return [
