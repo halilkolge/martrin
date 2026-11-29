@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Herkese açık listeleri (alan, influencer) geçici olarak değiştiren testler.
+const PUBLIC_WRITE_SPECS = [
+  "**/space-prices.spec.ts",
+  "**/influencer-profile.spec.ts",
+];
+
 export default defineConfig({
   testDir: "./e2e",
   testIgnore: "**/._*",
@@ -37,13 +43,13 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: "**/space-prices.spec.ts",
+      testIgnore: PUBLIC_WRITE_SPECS,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       // Herkese açık alan listesini geçici olarak değiştiren testler; sayım yapan testlerle yarışmasın diye en sonda.
       name: "chromium-public-writes",
-      testMatch: "**/space-prices.spec.ts",
+      testMatch: PUBLIC_WRITE_SPECS,
       dependencies: ["chromium"],
       use: { ...devices["Desktop Chrome"] },
     },
