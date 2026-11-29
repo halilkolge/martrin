@@ -60,6 +60,9 @@ export const spaces = pgTable(
     type: spaceType("type").notNull(),
     city: text("city").notNull(),
     district: text("district").notNull(),
+    neighborhood: text("neighborhood"),
+    // Panonun baktığı yön (#23): Kuzey, Kuzeydoğu, … ; boş olabilir.
+    facing: text("facing"),
     location: geometry("location").notNull(),
     widthCm: integer("width_cm").notNull(),
     heightCm: integer("height_cm").notNull(),
