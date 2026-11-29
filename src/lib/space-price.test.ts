@@ -26,6 +26,15 @@ describe("quoteSpace", () => {
     });
   });
 
+  it("15 gün birimini 15 güne göre hesaplar", () => {
+    expect(quoteSpace(prices, "two_weeks", "2026-12-01", "2026-12-15")).toEqual(
+      { units: 1, totalKurus: 180_000 },
+    );
+    expect(quoteSpace(prices, "two_weeks", "2026-12-01", "2026-12-16")).toEqual(
+      { units: 2, totalKurus: 360_000 },
+    );
+  });
+
   it("31 günlük ayı iki ay birimi olarak hesaplar", () => {
     expect(quoteSpace(prices, "month", "2026-12-01", "2026-12-31")).toEqual({
       units: 2,

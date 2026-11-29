@@ -9,7 +9,7 @@ export type SpaceQuote =
 const DAYS_PER_UNIT: Record<string, number> = {
   day: 1,
   week: 7,
-  two_weeks: 14,
+  two_weeks: 15,
   month: 30,
 };
 
