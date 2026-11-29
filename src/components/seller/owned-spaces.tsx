@@ -2,15 +2,31 @@ import Link from "next/link";
 
 import { TYPE_LABELS } from "@/components/spaces/space-card";
 import { UNIT_LABELS } from "@/components/spaces/space-detail-sections";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { OwnedSpaceSummary } from "@/server/spaces/owner";
+
+const STATUS: Record<
+  OwnedSpaceSummary["status"],
+  { label: string; variant: BadgeVariant }
+> = {
+  active: { label: "Yayında", variant: "success" },
+  pending: { label: "Onay bekliyor", variant: "warning" },
+  rejected: { label: "Reddedildi", variant: "neutral" },
+  draft: { label: "Taslak", variant: "neutral" },
+};
 
 /** Alan sahibinin kendi alanları (prototip: SellerPanel "İlanlarım"). */
 export function OwnedSpaces({ spaces }: { spaces: OwnedSpaceSummary[] }) {
   return (
     <Card tone="white" className="grid gap-3">
-      <h2 className="font-display text-[20px] font-medium">İlanlarım</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-[20px] font-medium">İlanlarım</h2>
+        <Button href="/panel/satici/alanlar/yeni" variant="outline" size="sm">
+          + Yeni alan
+        </Button>
+      </div>
       {spaces.length ? (
         <ul className="grid gap-3">
           {spaces.map((space) => (
@@ -28,17 +44,23 @@ export function OwnedSpaces({ spaces }: { spaces: OwnedSpaceSummary[] }) {
                     : ""}
                 </span>
               </div>
-              <Badge
-                variant={space.status === "active" ? "success" : "neutral"}
-              >
-                {space.status === "active" ? "Yayında" : "Taslak"}
+              <Badge variant={STATUS[space.status].variant}>
+                {STATUS[space.status].label}
               </Badge>
-              <Link
-                href={`/panel/satici/alanlar/${space.id}/fiyatlar`}
-                className="col-span-2 w-fit text-[14px] underline"
-              >
-                Fiyatları düzenle
-              </Link>
+              <span className="col-span-2 flex flex-wrap gap-4 text-[14px]">
+                <Link
+                  href={`/panel/satici/alanlar/${space.id}/fiyatlar`}
+                  className="underline"
+                >
+                  Fiyatları düzenle
+                </Link>
+                <Link
+                  href={`/panel/satici/alanlar/${space.id}`}
+                  className="underline"
+                >
+                  Düzenle
+                </Link>
+              </span>
             </li>
           ))}
         </ul>
