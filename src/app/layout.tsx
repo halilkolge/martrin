@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Poppins } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 
 import "./globals.css";
 
@@ -24,7 +25,10 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   title: "Martrin",
   description: "Influencer'dan billboarda, 81 ilde tek sepet.",
+  appleWebApp: { capable: true, title: "Martrin", statusBarStyle: "black" },
 };
+
+export const viewport: Viewport = { themeColor: "#151515" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -33,6 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
