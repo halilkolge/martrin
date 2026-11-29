@@ -7,6 +7,8 @@ Makinende 5432'yi başka bir PostgreSQL kullanıyorsa DB_PORT=55432 yap. DATABAS
 ```mermaid
 erDiagram
   users ||--o| influencer_profiles : owns
+  users ||--o{ sessions : signs_in
+  users ||--o{ accounts : authenticates_with
   influencer_profiles ||--o{ influencer_platforms : has
   influencer_profiles ||--o{ packages : offers
   users ||--o{ spaces : owns
@@ -24,8 +26,25 @@ erDiagram
     text password_hash
     user_role role
     text display_name
+    boolean email_verified
+    text image
     timestamptz created_at
     timestamptz updated_at
+  }
+  sessions {
+    uuid id PK
+    uuid user_id FK
+    text token UK
+    timestamptz expires_at
+    text ip_address
+    text user_agent
+  }
+  accounts {
+    uuid id PK
+    uuid user_id FK
+    text account_id
+    text provider_id
+    text password
   }
   influencer_profiles {
     uuid id PK
@@ -120,6 +139,7 @@ erDiagram
 ## Tablolar
 
 - `users`: rol, görünen ad, benzersiz küçük harf e-posta, isteğe bağlı benzersiz telefon ve kimlik sağlayıcısının ileride dolduracağı nullable parola hash'i.
+- `sessions`, `accounts`, `verifications`, `rate_limits` (#10, Better Auth 1.7): oturumlar, giriş yöntemleri (e-posta + şifre için `provider_id = credential`; şifre özeti `accounts.password`'ta, düz şifre hiçbir yerde tutulmaz), şifre sıfırlama gibi tek kullanımlık token'lar ve hız sınırı sayaçları. Kullanıcı silinince oturum ve hesap kayıtları cascade ile silinir. `users.password_hash` kullanılmaz; Better Auth şifreyi `accounts` tablosunda tutar. `users.email_verified` ve `users.image` Better Auth çekirdek alanlarıdır.
 - `influencer_profiles`, `influencer_platforms`, `packages`: üretici profili, sosyal hesap ve paket kataloğu. Profil silinince alt kayıtları cascade ile silinir.
 - `spaces`, `space_prices`: fiziksel/dijital reklam alanları, WGS84 noktası ve GIST konum indeksi, satış birimi fiyatı. `spaces.created_at` oluşturulma zamanını `timestamptz` olarak tutar; fiyatlar alanla cascade silinir.
 - `orders`, `order_items`, `payments`, `proofs`: sipariş, alan veya paket satırı, ödeme ve yayın kanıtı. Sipariş kalemleri sipariş silinince cascade silinir; ancak bağlı ödeme varsa `payments.order_id` restrict nedeniyle sipariş silinemez. Kalem silinince kanıtlar cascade silinir.
