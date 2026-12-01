@@ -109,6 +109,10 @@ test.describe("influencer profili ve paketleri", () => {
     expect(response?.status()).toBe(404);
 
     await page.getByRole("button", { name: "Çıkış yap" }).click();
+    // Çıkış bitmeden giriş sayfasına geçilirse istek yarıda kalır ve eski oturum sürer.
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: "Giriş yap" }),
+    ).toBeVisible();
     await signIn(page, OWNER);
     await page.goto("/panel/satici");
     await expect(
