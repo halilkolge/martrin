@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 
+import { SettingsLog } from "@/components/admin/settings-log";
+import { SettingsPanel } from "@/components/admin/settings-panel";
 import { SpaceQueue } from "@/components/admin/space-queue";
 import { requireRole } from "@/server/auth/session";
+import { getSettings, listSettingChanges } from "@/server/admin/settings";
 import { listPendingSpaces } from "@/server/admin/space-queue";
 
 export const metadata: Metadata = {
@@ -11,7 +14,11 @@ export const metadata: Metadata = {
 
 export default async function YonetimPage() {
   await requireRole("/yonetim");
-  const spaces = await listPendingSpaces();
+  const [spaces, settings, changes] = await Promise.all([
+    listPendingSpaces(),
+    getSettings(),
+    listSettingChanges(),
+  ]);
   return (
     <div className="mx-auto grid w-full max-w-[1440px] gap-6 px-4 py-8 sm:px-8 lg:px-12">
       <div>
@@ -20,7 +27,13 @@ export default async function YonetimPage() {
           Platform ayarları
         </h1>
       </div>
-      <SpaceQueue spaces={spaces} />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid content-start gap-6">
+          <SettingsPanel settings={settings} />
+          <SettingsLog changes={changes} />
+        </div>
+        <SpaceQueue spaces={spaces} />
+      </div>
     </div>
   );
 }

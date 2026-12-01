@@ -103,6 +103,10 @@ test.describe("alan fiyat birimleri", () => {
     expect(response?.status()).toBe(404);
 
     await page.getByRole("button", { name: "Çıkış yap" }).click();
+    // Çıkış bitmeden giriş sayfasına geçilirse istek yarıda kalır ve eski oturum sürer.
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: "Giriş yap" }),
+    ).toBeVisible();
     await signIn(page, INFLUENCER);
     await page.goto("/panel/satici");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(

@@ -78,6 +78,10 @@ test.describe("alan onay kuyruğu", () => {
     await expect(rejectItem).toHaveCount(0);
 
     await page.getByRole("button", { name: "Çıkış yap" }).click();
+    // Çıkış bitmeden giriş sayfasına geçilirse istek yarıda kalır ve eski oturum sürer.
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: "Giriş yap" }),
+    ).toBeVisible();
     await signIn(page, OWNER);
     await page.goto("/panel/satici");
     const row = page.locator(`[data-owned-space-id="${reject.id}"]`);
