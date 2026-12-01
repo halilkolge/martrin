@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 const PUBLIC_WRITE_SPECS = [
   "**/space-prices.spec.ts",
   "**/influencer-profile.spec.ts",
+  "**/space-create.spec.ts",
 ];
 
 export default defineConfig({
