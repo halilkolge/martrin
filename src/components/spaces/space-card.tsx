@@ -12,7 +12,7 @@ const UNIT_LABELS: Record<string, string> = {
   spot: "spot",
   event: "etkinlik",
 };
-const TYPE_LABELS: Record<SpaceCardData["type"], string> = {
+export const TYPE_LABELS: Record<SpaceCardData["type"], string> = {
   billboard: "Billboard",
   megalight: "Megalight",
   clp: "Durak / CLP",

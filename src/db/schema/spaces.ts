@@ -67,6 +67,9 @@ export const spaces = pgTable(
     digital: boolean("digital").notNull(),
     printOption: printOption("print_option").notNull(),
     estDailyViews: integer("est_daily_views").notNull(),
+    // Dijital ekranlarda spot süresi ve saatlik gösterim (#24); diğer alanlarda boş.
+    spotSeconds: integer("spot_seconds"),
+    spotsPerHour: integer("spots_per_hour"),
     status: spaceStatus("status").notNull().default("draft"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -77,6 +80,10 @@ export const spaces = pgTable(
     check(
       "spaces_dimensions_positive_check",
       sql`${table.widthCm} > 0 AND ${table.heightCm} > 0`,
+    ),
+    check(
+      "spaces_spot_positive_check",
+      sql`(${table.spotSeconds} IS NULL OR ${table.spotSeconds} > 0) AND (${table.spotsPerHour} IS NULL OR ${table.spotsPerHour} > 0)`,
     ),
   ],
 );

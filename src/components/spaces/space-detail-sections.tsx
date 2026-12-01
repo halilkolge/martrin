@@ -36,6 +36,11 @@ export function SpaceDetailSections({
   printLabel: string;
   mapSpace: SpaceCard;
 }) {
+  const spot =
+    space.digital && space.spotSeconds && space.spotsPerHour
+      ? `${space.spotSeconds} sn · saatte ${space.spotsPerHour} gösterim`
+      : null;
+
   return (
     <div className="grid min-w-0 gap-6">
       <div className="relative aspect-[16/8] overflow-hidden rounded-2xl bg-paper">
@@ -61,7 +66,9 @@ export function SpaceDetailSections({
         </p>
       </header>
 
-      <dl className="grid min-w-0 grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+      <dl
+        className={`grid min-w-0 grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line ${spot ? "md:grid-cols-5" : "md:grid-cols-4"}`}
+      >
         <div className="min-w-0 bg-white p-4">
           <dt className="text-xs font-bold uppercase tracking-wider text-muted">
             Ölçü
@@ -93,6 +100,14 @@ export function SpaceDetailSections({
           </dt>
           <dd className="mt-1 font-semibold">{printLabel}</dd>
         </div>
+        {spot ? (
+          <div className="col-span-2 min-w-0 bg-white p-4 md:col-span-1">
+            <dt className="text-xs font-bold uppercase tracking-wider text-muted">
+              Spot
+            </dt>
+            <dd className="mt-1 font-semibold">{spot}</dd>
+          </div>
+        ) : null}
       </dl>
 
       <Card
