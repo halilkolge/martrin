@@ -3,6 +3,8 @@ import { z } from "zod";
 /** Reklam verenin opsiyonu bu kadar saat sonra kendiliğinden düşer (#25). */
 export const OPTION_HOURS = 48;
 export const MAX_RANGE_DAYS = 366;
+export const SIGN_IN_FOR_OPTION =
+  "Opsiyon koymak için reklam veren hesabıyla giriş yap.";
 
 /** Takvim günü aralığı, `YYYY-MM-DD`, bitiş dahil. */
 export type DayRange = { start: string; end: string };
@@ -113,4 +115,16 @@ export function formatDay(day: string): string {
     year: "numeric",
     timeZone: "UTC",
   }).format(toUtc(day));
+}
+
+/** Opsiyon bitişi gibi anları İstanbul saatiyle gösterir: "3 Aralık 2026 14:00". */
+export function formatMoment(moment: Date): string {
+  return new Intl.DateTimeFormat("tr-TR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Istanbul",
+  }).format(moment);
 }

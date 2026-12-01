@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { SpaceDetailContent } from "@/components/spaces/space-detail-content";
+import { todayInIstanbul } from "@/lib/availability";
+import { canAccess } from "@/lib/permissions";
+import { getCurrentUser } from "@/server/auth/session";
+import { getPublicAvailability } from "@/server/spaces/availability";
 import { getSpaceById, UUID_PATTERN } from "@/server/spaces/get-by-id";
 
 export const dynamic = "force-dynamic";
@@ -42,5 +46,19 @@ export default async function SpaceDetailPage({ params }: PageProps) {
   const space = await getSpace(id);
   if (!space) notFound();
 
-  return <SpaceDetailContent space={space} />;
+  const user = await getCurrentUser();
+  const { busy, myOptions } = await getPublicAvailability(
+    space.id,
+    user?.id ?? null,
+  );
+
+  return (
+    <SpaceDetailContent
+      space={space}
+      busy={busy}
+      myOptions={myOptions}
+      today={todayInIstanbul()}
+      canOption={Boolean(user && canAccess(user.role, "/panel/reklam-veren"))}
+    />
+  );
 }

@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { AvailabilityCalendar } from "@/components/spaces/availability-calendar";
 import { SpaceDetailSections } from "@/components/spaces/space-detail-sections";
+import { SpaceOptionPanel } from "@/components/spaces/space-option-panel";
 import { UNIT_LABELS } from "@/components/spaces/space-detail-sections";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
+import { isDay, overlaps, type BusyRange } from "@/lib/availability";
 import { formatTRY } from "@/lib/format-try";
 import { quoteSpace } from "@/lib/space-price";
+import type { CalendarEntry } from "@/server/spaces/availability";
 import type { SpaceDetail } from "@/server/spaces/get-by-id";
 import type { SpaceCard } from "@/server/spaces/search";
 
@@ -30,7 +34,19 @@ const PRINT_LABELS = {
   advertiser: "Reklam veren getirir",
 } as const;
 
-export function SpaceDetailContent({ space }: { space: SpaceDetail }) {
+export function SpaceDetailContent({
+  space,
+  busy,
+  myOptions,
+  today,
+  canOption,
+}: {
+  space: SpaceDetail;
+  busy: BusyRange[];
+  myOptions: CalendarEntry[];
+  today: string;
+  canOption: boolean;
+}) {
   const [unit, setUnit] = useState<string>(space.prices[0]?.unit ?? "day");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -42,6 +58,12 @@ export function SpaceDetailContent({ space }: { space: SpaceDetail }) {
         : null,
     [endDate, space.prices, startDate, unit],
   );
+  // Seçilen dönem dolu bir günle çakışıyor mu (prototip uyarısı); opsiyonlar dahil.
+  const clash =
+    isDay(startDate) &&
+    isDay(endDate) &&
+    startDate <= endDate &&
+    busy.some((range) => overlaps(range, { start: startDate, end: endDate }));
   const mapSpace: SpaceCard = {
     id: space.id,
     title: space.title,
@@ -71,12 +93,19 @@ export function SpaceDetailContent({ space }: { space: SpaceDetail }) {
       </nav>
 
       <div className="grid min-w-0 gap-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <SpaceDetailSections
-          space={space}
-          typeLabel={TYPE_LABELS[space.type]}
-          printLabel={printLabel}
-          mapSpace={mapSpace}
-        />
+        <div className="grid min-w-0 gap-6">
+          <SpaceDetailSections
+            space={space}
+            typeLabel={TYPE_LABELS[space.type]}
+            printLabel={printLabel}
+            mapSpace={mapSpace}
+          />
+          <AvailabilityCalendar
+            busy={busy}
+            today={today}
+            selection={{ start: startDate, end: endDate }}
+          />
+        </div>
 
         <aside className="grid h-fit min-w-0 gap-4 lg:sticky lg:top-24">
           <Card
@@ -134,12 +163,25 @@ export function SpaceDetailContent({ space }: { space: SpaceDetail }) {
                 Toplam: {formatTRY(quote.totalKurus)}
               </p>
             ) : null}
+            {clash ? (
+              <p role="alert" className="text-sm font-semibold text-bad">
+                Seçtiğin dönem dolu günlerle çakışıyor. Başka tarih seç ya da
+                alan sahibine teklif gönder.
+              </p>
+            ) : null}
             <Button
               href={`/giris?next=%2Falan%2F${space.id}`}
               className="w-full"
             >
               Sepete ekle
             </Button>
+            <SpaceOptionPanel
+              spaceId={space.id}
+              start={startDate}
+              end={endDate}
+              canOption={canOption}
+              myOptions={myOptions}
+            />
           </Card>
         </aside>
       </div>

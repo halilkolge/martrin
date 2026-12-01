@@ -65,6 +65,12 @@ export function OwnedSpaces({ spaces }: { spaces: OwnedSpaceSummary[] }) {
                 >
                   Düzenle
                 </Link>
+                <Link
+                  href={`/panel/satici/alanlar/${space.id}/takvim`}
+                  className="underline"
+                >
+                  Takvim
+                </Link>
               </span>
             </li>
           ))}
