@@ -20,6 +20,7 @@ export type OwnedSpaceSummary = {
   title: string;
   type: (typeof spaces.type.enumValues)[number];
   status: (typeof spaces.status.enumValues)[number];
+  rejectionReason: string | null;
   units: PriceUnit[];
 };
 
@@ -41,6 +42,7 @@ export async function getOwnedSpaces(
       title: spaces.title,
       type: spaces.type,
       status: spaces.status,
+      rejectionReason: spaces.rejectionReason,
       unit: spacePrices.unit,
     })
     .from(spaces)
@@ -235,7 +237,13 @@ export async function updateOwnedSpace(
     return { status: "invalid", errors: formErrors(parsed.error) };
   await db
     .update(spaces)
-    .set(spaceValues(parsed.data))
+    .set({
+      ...spaceValues(parsed.data),
+      // Reddedilen alan düzenlenince yeniden onaya düşer (#62).
+      ...(current.status === "rejected"
+        ? { status: "pending" as const, rejectionReason: null }
+        : {}),
+    })
     .where(
       and(
         eq(spaces.id, spaceId),

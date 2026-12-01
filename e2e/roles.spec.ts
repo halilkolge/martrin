@@ -9,7 +9,9 @@ import postgres from "postgres";
 const sql = postgres(
   process.env.DATABASE_URL ??
     "postgres://martrin:martrin@localhost:5432/martrin",
-  { max: 1 },
+  // Boşta kalınca kendiliğinden kapanır: afterAll'da kapatmak, aynı işçinin
+  // dosyadan sonra alacağı testleri kapalı bağlantıyla bırakıyordu.
+  { max: 1, idle_timeout: 5 },
 );
 const PASSWORD = "Rol-Testi-2026";
 const FORBIDDEN = "Bu sayfayı görme yetkin yok";
@@ -173,6 +175,5 @@ test.describe("roller ve yetki", () => {
   test.afterAll(async () => {
     if (createdEmails.length)
       await sql`delete from users where email in ${sql(createdEmails)}`;
-    await sql.end();
   });
 });

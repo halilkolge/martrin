@@ -5,6 +5,7 @@ const PUBLIC_WRITE_SPECS = [
   "**/space-prices.spec.ts",
   "**/influencer-profile.spec.ts",
   "**/space-create.spec.ts",
+  "**/space-queue.spec.ts",
 ];
 
 export default defineConfig({

@@ -9,7 +9,9 @@ import postgres from "postgres";
 const sql = postgres(
   process.env.DATABASE_URL ??
     "postgres://martrin:martrin@localhost:5432/martrin",
-  { max: 1 },
+  // Boşta kalınca kendiliğinden kapanır: afterAll'da kapatmak, aynı işçinin
+  // dosyadan sonra alacağı testleri kapalı bağlantıyla bırakıyordu.
+  { max: 1, idle_timeout: 5 },
 );
 // Seed'deki rol test hesapları (docs/test-kullanicilari.md, #109).
 const INFLUENCER = "test.influencer@martrin.example";
@@ -145,6 +147,5 @@ test.describe("influencer profili ve paketleri", () => {
 
   test.afterAll(async () => {
     await removeProfile();
-    await sql.end();
   });
 });

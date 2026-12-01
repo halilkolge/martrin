@@ -74,6 +74,12 @@ export const spaces = pgTable(
     spotSeconds: integer("spot_seconds"),
     spotsPerHour: integer("spots_per_hour"),
     status: spaceStatus("status").notNull().default("draft"),
+    // Onay kuyruğu (#62): kararı kim, ne zaman verdi; redde gerekçe.
+    rejectionReason: text("rejection_reason"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
