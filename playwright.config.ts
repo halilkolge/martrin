@@ -9,6 +9,29 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: "http://localhost:3000",
+    // Testler çerez bandı kapalıyken başlar (yalnız zorunlu); band testleri bunu temiz oturumla ezer.
+    storageState: {
+      cookies: [
+        {
+          name: "martrin_cerez",
+          value: encodeURIComponent(
+            JSON.stringify({
+              v: 1,
+              analitik: false,
+              pazarlama: false,
+              at: "2026-11-29T00:00:00.000Z",
+            }),
+          ),
+          domain: "localhost",
+          path: "/",
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
     trace: "on-first-retry",
   },
   projects: [
