@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { SpaceExplorer } from "@/components/spaces/space-explorer";
 import { parseSpaceSearchParams } from "@/lib/search-params";
 import { searchSpaces } from "@/server/spaces/search";
 
 export const dynamic = "force-dynamic";
+
+// Filtreli adresler (ör. ?city=İzmir) aynı listenin kopyası sayılır; kanonik adres sorgusuz.
+export const metadata: Metadata = {
+  title: "Reklam alanları | Martrin",
+  alternates: { canonical: "/alanlar" },
+};
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

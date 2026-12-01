@@ -19,9 +19,20 @@ export async function generateMetadata({
   const result = await getInfluencer(handle);
   if (!result) return {};
 
+  const title = `${result.influencer.displayName} (@${result.influencer.handle}) | Martrin`;
+  const description = result.influencer.bio.slice(0, 155);
   return {
-    title: `${result.influencer.displayName} (@${result.influencer.handle}) | Martrin`,
-    description: result.influencer.bio.slice(0, 155),
+    title,
+    description,
+    alternates: { canonical: `/influencer/${result.influencer.handle}` },
+    openGraph: {
+      title,
+      description,
+      type: "profile",
+      ...(result.influencer.avatarUrl
+        ? { images: [result.influencer.avatarUrl] }
+        : {}),
+    },
   };
 }
 

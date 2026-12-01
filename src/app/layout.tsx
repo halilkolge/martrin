@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 
+import { siteUrl } from "@/lib/site-url";
+
 import "./globals.css";
 
 const poppins = Poppins({
@@ -23,9 +25,11 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: "Martrin",
   description: "Influencer'dan billboarda, 81 ilde tek sepet.",
   appleWebApp: { capable: true, title: "Martrin", statusBarStyle: "black" },
+  openGraph: { siteName: "Martrin", locale: "tr_TR", type: "website" },
 };
 
 export const viewport: Viewport = { themeColor: "#151515" };
