@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
+import { homeFor } from "@/lib/permissions";
+
+const BADGE_CLASS =
+  "hidden size-11 place-items-center rounded-full bg-violet font-display font-semibold text-ink sm:grid";
 
 /** Görünen addan en çok iki baş harf üretir: "Deneme Marka" → "DM". */
 export function initials(name: string): string {
@@ -34,6 +38,8 @@ export function HeaderAccount() {
     );
   }
 
+  const home = homeFor(data.user.role);
+
   async function signOut() {
     await authClient.signOut();
     router.refresh();
@@ -42,13 +48,21 @@ export function HeaderAccount() {
   return (
     <span className="flex items-center gap-2 sm:pl-2">
       {/* Dar ekranda yer yok: baş harfler 640px'ten itibaren görünür. */}
-      <span
-        title={data.user.name}
-        className="hidden size-11 place-items-center rounded-full bg-violet font-display font-semibold text-ink sm:grid"
-      >
-        <span className="sr-only">{data.user.name}</span>
-        <span aria-hidden="true">{initials(data.user.name)}</span>
-      </span>
+      {home === "/" ? (
+        <span title={data.user.name} className={BADGE_CLASS}>
+          <span className="sr-only">{data.user.name}</span>
+          <span aria-hidden="true">{initials(data.user.name)}</span>
+        </span>
+      ) : (
+        <Link
+          href={home}
+          title={`${data.user.name} · Panelim`}
+          className={`${BADGE_CLASS} transition hover:bg-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime`}
+        >
+          <span className="sr-only">Panelim</span>
+          <span aria-hidden="true">{initials(data.user.name)}</span>
+        </Link>
+      )}
       <button
         type="button"
         onClick={signOut}

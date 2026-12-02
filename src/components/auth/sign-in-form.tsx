@@ -46,7 +46,8 @@ export function SignInForm({ next }: { next?: string }) {
       );
       return;
     }
-    router.push(safeNext(next));
+    // next yoksa /panel rolün açılış sayfasına yönlendirir (#122).
+    router.push(next ? safeNext(next) : "/panel");
     router.refresh();
   }
 
