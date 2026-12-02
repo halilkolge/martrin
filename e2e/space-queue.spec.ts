@@ -53,7 +53,7 @@ test.describe("alan onay kuyruğu", () => {
     await signIn(page, ADMIN);
     await page.goto("/yonetim");
 
-    const approveItem = page.locator(`[data-queue-space-id="${approve.id}"]`);
+    const approveItem = page.locator(`[data-queue-id="${approve.id}"]`);
     await expect(approveItem).toContainText(`Yeni alan: ${approve.title}`);
     await approveItem.getByRole("button", { name: "Onayla" }).click();
     await expect(page.getByRole("main").getByRole("status")).toHaveText(
@@ -62,7 +62,7 @@ test.describe("alan onay kuyruğu", () => {
     expect((await page.goto(`/alan/${approve.id}`))?.status()).toBe(200);
 
     await page.goto("/yonetim");
-    const rejectItem = page.locator(`[data-queue-space-id="${reject.id}"]`);
+    const rejectItem = page.locator(`[data-queue-id="${reject.id}"]`);
     await rejectItem.getByRole("button", { name: "Reddet" }).click();
     await rejectItem.getByRole("button", { name: "Reddet" }).click();
     await expect(rejectItem).toContainText(

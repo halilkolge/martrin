@@ -38,6 +38,26 @@ export type ReviewResult =
   | { status: "invalid"; errors: Record<string, string> }
   | { status: "not_pending" };
 
+/** Red gerekçesini doğrular; hata yoksa null. Alan ve influencer kuyruğu ortak kullanır. */
+export function reasonError(
+  decision: "approve" | "reject",
+  rejectionReason: string,
+  reader: string,
+): ReviewResult | null {
+  if (decision !== "reject") return null;
+  if (!rejectionReason)
+    return {
+      status: "invalid",
+      errors: { reason: `Gerekçeyi yaz; ${reader} görecek.` },
+    };
+  if (rejectionReason.length > 300)
+    return {
+      status: "invalid",
+      errors: { reason: "Gerekçe en fazla 300 karakter." },
+    };
+  return null;
+}
+
 /** Bekleyen alanı onaylar ya da gerekçeyle reddeder; kararı veren ve zamanı kaydedilir. */
 export async function reviewSpace(
   adminId: string,
@@ -46,18 +66,8 @@ export async function reviewSpace(
   reason = "",
 ): Promise<ReviewResult> {
   const rejectionReason = reason.trim();
-  if (decision === "reject") {
-    if (!rejectionReason)
-      return {
-        status: "invalid",
-        errors: { reason: "Gerekçeyi yaz; alan sahibi görecek." },
-      };
-    if (rejectionReason.length > 300)
-      return {
-        status: "invalid",
-        errors: { reason: "Gerekçe en fazla 300 karakter." },
-      };
-  }
+  const invalid = reasonError(decision, rejectionReason, "alan sahibi");
+  if (invalid) return invalid;
   const updated = await db
     .update(spaces)
     .set({

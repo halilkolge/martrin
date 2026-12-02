@@ -15,6 +15,7 @@ export async function getSitemapEntries() {
     db
       .select({ handle: influencerProfiles.handle })
       .from(influencerProfiles)
+      .where(eq(influencerProfiles.status, "approved"))
       .orderBy(asc(influencerProfiles.handle)),
   ]);
   return {

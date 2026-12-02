@@ -16,6 +16,7 @@ const sql = postgres(
 // Seed'deki rol test hesapları (docs/test-kullanicilari.md, #109).
 const INFLUENCER = "test.influencer@martrin.example";
 const OWNER = "test.alansahibi@martrin.example";
+const ADMIN = "test.yonetici@martrin.example";
 const PASSWORD = "Martrin-Test-2026";
 const HANDLE = "test.influencer";
 
@@ -38,6 +39,14 @@ async function signIn(page: Page, email: string) {
 }
 
 const status = (page: Page) => page.getByRole("main").getByRole("status");
+
+async function signOut(page: Page) {
+  await page.getByRole("button", { name: "Çıkış yap" }).click();
+  // Çıkış bitmeden giriş sayfasına geçilirse istek yarıda kalır ve eski oturum sürer.
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Giriş yap" }),
+  ).toBeVisible();
+}
 
 test.describe("influencer profili ve paketleri", () => {
   test.beforeAll(removeProfile);
@@ -84,6 +93,22 @@ test.describe("influencer profili ve paketleri", () => {
     await expect(page).toHaveURL(/\/panel\/satici\/paketler\/[0-9a-f-]{36}/);
     await expect(status(page)).toHaveText("Paket kaydedildi.");
     const editUrl = page.url().split("?")[0] ?? "";
+
+    // Onaydan önce vitrinde yok (#124).
+    await page.goto("/panel/satici");
+    await expect(page.getByText("Onay bekliyor")).toBeVisible();
+    expect((await page.goto(`/influencer/${HANDLE}`))?.status()).toBe(404);
+
+    await signOut(page);
+    await signIn(page, ADMIN);
+    await page.goto("/yonetim");
+    const item = page
+      .locator("article")
+      .filter({ hasText: `Yeni influencer: @${HANDLE}` });
+    await item.getByRole("button", { name: "Onayla" }).click();
+    await expect(page.getByText("Onaylandı.")).toBeVisible();
+    await signOut(page);
+    await signIn(page, INFLUENCER);
 
     await page.goto(`/influencer/${HANDLE}`);
     const main = page.getByRole("main").first();

@@ -76,7 +76,12 @@ export async function getInfluencerByHandle(handle: string): Promise<{
     })
     .from(influencerProfiles)
     .innerJoin(users, eq(influencerProfiles.userId, users.id))
-    .where(eq(influencerProfiles.handle, handle))
+    .where(
+      and(
+        eq(influencerProfiles.handle, handle),
+        eq(influencerProfiles.status, "approved"),
+      ),
+    )
     .limit(1);
 
   if (!profile) return null;
@@ -121,6 +126,7 @@ export async function getInfluencerByHandle(handle: string): Promise<{
         and(
           eq(influencerProfiles.niche, profile.niche),
           ne(influencerProfiles.id, profile.id),
+          eq(influencerProfiles.status, "approved"),
         ),
       )
       .orderBy(desc(followerCount), influencerProfiles.handle)

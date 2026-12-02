@@ -33,6 +33,8 @@ export type OwnProfile = {
   gender: string;
   bio: string;
   skills: string[];
+  status: "pending" | "approved" | "rejected";
+  rejectionReason: string | null;
   platforms: { platform: Platform; url: string; followers: number }[];
   packages: OwnPackage[];
 };
@@ -72,6 +74,8 @@ export async function getOwnProfile(
       gender: influencerProfiles.gender,
       bio: influencerProfiles.bio,
       skills: influencerProfiles.skills,
+      status: influencerProfiles.status,
+      rejectionReason: influencerProfiles.rejectionReason,
     })
     .from(influencerProfiles)
     .where(eq(influencerProfiles.userId, userId))
@@ -118,7 +122,14 @@ export async function saveOwnProfile(
       if (id) {
         await tx
           .update(influencerProfiles)
-          .set({ ...profile, gender: genderValue })
+          .set({
+            ...profile,
+            gender: genderValue,
+            // Reddedilen profil düzeltilince yeniden onaya düşer; onaylı profil yayında kalır (#124).
+            ...(existing?.status === "rejected"
+              ? { status: "pending" as const, rejectionReason: null }
+              : {}),
+          })
           .where(
             and(
               eq(influencerProfiles.id, id),
@@ -133,6 +144,7 @@ export async function saveOwnProfile(
             gender: genderValue,
             userId,
             handle: handle ?? "",
+            status: "pending",
           })
           .returning({ id: influencerProfiles.id });
         id = created?.id;
