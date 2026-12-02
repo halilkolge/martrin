@@ -29,6 +29,26 @@ export const signInSchema = z.object({
   password: z.string().min(1, REQUIRED),
 });
 
+/** Kayıtta seçilebilen hesap türleri (#125). Ajans ve yönetici burada yok; onları yönetici verir. */
+export const ACCOUNT_TYPES = [
+  "advertiser",
+  "influencer",
+  "space_owner",
+] as const;
+
+export const ACCOUNT_TYPE_LABELS: Record<
+  (typeof ACCOUNT_TYPES)[number],
+  string
+> = {
+  advertiser: "Reklam vermek istiyorum",
+  influencer: "Influencer'ım",
+  space_owner: "Reklam alanım var (billboard, ekran)",
+};
+
+export const accountTypeSchema = z.enum(ACCOUNT_TYPES, {
+  error: "Hesap türünü seç.",
+});
+
 export const signUpSchema = z.object({
   name: z
     .string()
@@ -37,6 +57,7 @@ export const signUpSchema = z.object({
     .max(120, "En fazla 120 karakter yaz."),
   email,
   password,
+  accountType: accountTypeSchema,
 });
 
 export const forgotPasswordSchema = z.object({ email });

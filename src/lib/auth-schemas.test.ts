@@ -19,6 +19,7 @@ describe("auth form şemaları", () => {
         name: "Deneme Marka",
         email: " deneme@ornek.test ",
         password: "a".repeat(10),
+        accountType: "advertiser",
       }).success,
     ).toBe(true);
     expect(
@@ -40,6 +41,7 @@ describe("auth form şemaları", () => {
       name: "Bu alanı doldur.",
       email: "Bu alanı doldur.",
       password: "Bu alanı doldur.",
+      accountType: "Hesap türünü seç.",
     });
     expect(
       errorsOf(
@@ -47,6 +49,7 @@ describe("auth form şemaları", () => {
           name: "A",
           email: "eposta-degil",
           password: "a".repeat(9),
+          accountType: "influencer",
         }),
       ),
     ).toEqual({
@@ -59,8 +62,21 @@ describe("auth form şemaları", () => {
           name: "A",
           email: "a@ornek.test",
           password: "a".repeat(129),
+          accountType: "space_owner",
         }),
       ),
     ).toEqual({ password: "Şifre en fazla 128 karakter olabilir." });
+  });
+
+  it("hesap türü yalnız reklam veren, influencer ya da alan sahibi olabilir (#125)", () => {
+    const base = { name: "A", email: "a@ornek.test", password: "a".repeat(10) };
+    for (const accountType of ["advertiser", "influencer", "space_owner"])
+      expect(signUpSchema.safeParse({ ...base, accountType }).success).toBe(
+        true,
+      );
+    for (const accountType of ["admin", "agency", "", undefined])
+      expect(
+        errorsOf(signUpSchema.safeParse({ ...base, accountType })),
+      ).toEqual({ accountType: "Hesap türünü seç." });
   });
 });
