@@ -6,6 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
 process.env.E2E_CRON_SECRET ??= randomBytes(24).toString("base64url");
 const E2E_CRON_SECRET = process.env.E2E_CRON_SECRET;
 const E2E_TOKEN_KEY = randomBytes(32).toString("base64");
+const E2E_PAYOUT_KEY = randomBytes(32).toString("base64");
 
 // Herkese açık listeleri (alan, influencer) geçici olarak değiştiren testler.
 const PUBLIC_WRITE_SPECS = [
@@ -75,6 +76,8 @@ export default defineConfig({
       YOUTUBE_CLIENT_SECRET: "e2e-istemci-sirri",
       SOCIAL_TOKEN_KEY: process.env.SOCIAL_TOKEN_KEY ?? E2E_TOKEN_KEY,
       CRON_SECRET: E2E_CRON_SECRET,
+      // Ödeme bilgileri (#141) testte açık; anahtar rastgele.
+      PAYOUT_DATA_KEY: process.env.PAYOUT_DATA_KEY ?? E2E_PAYOUT_KEY,
     },
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
