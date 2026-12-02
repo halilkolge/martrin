@@ -3,18 +3,28 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ProfileForm } from "@/components/seller/profile-form";
+import { SocialConnections } from "@/components/seller/social-connections";
 import { requireRole } from "@/server/auth/session";
 import { getOwnProfile } from "@/server/influencers/owner";
+import { listConnections } from "@/server/social/connections";
+import { enabledProviders } from "@/server/social/providers";
 
 export const metadata: Metadata = {
   title: "Profilim | Martrin",
   robots: { index: false },
 };
 
-export default async function ProfilePage() {
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function ProfilePage({ searchParams }: PageProps) {
   const user = await requireRole("/panel/satici/profil");
   if (user.role !== "influencer") notFound();
   const profile = await getOwnProfile(user.id);
+  const enabled = enabledProviders();
+  const connections = enabled.length ? await listConnections(user.id) : [];
+  const result = (await searchParams).sosyal;
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8">
@@ -26,6 +36,11 @@ export default async function ProfilePage() {
       <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight md:text-[34px]">
         {profile ? "Profili düzenle" : "Profil oluştur"}
       </h1>
+      <SocialConnections
+        enabled={enabled}
+        connections={connections}
+        result={typeof result === "string" ? result : undefined}
+      />
       <ProfileForm profile={profile} />
     </div>
   );

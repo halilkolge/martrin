@@ -1,8 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { profileFields } from "@/lib/influencer-profile-form";
 import { requireRole } from "@/server/auth/session";
 import { saveOwnProfile } from "@/server/influencers/owner";
+import { removeConnection } from "@/server/social/connections";
+import { isSocialProvider } from "@/server/social/providers";
 
 export type ProfileActionState = {
   errors?: Record<string, string>;
@@ -24,4 +28,12 @@ export async function saveProfile(
   );
   if (result.status === "invalid") return { errors: result.errors };
   return { saved: result.status === "saved" };
+}
+
+/** Sosyal hesap bağlantısını kaldırır (#21); vitrindeki son sayı kalır, doğrulama düşer. */
+export async function removeSocialAction(platform: string): Promise<void> {
+  const user = await requireRole("/panel/satici/profil");
+  if (user.role !== "influencer" || !isSocialProvider(platform)) return;
+  await removeConnection(user.id, platform);
+  revalidatePath("/panel/satici/profil");
 }
