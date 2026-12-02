@@ -1,7 +1,8 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { influencerPlatforms, packages } from "@/db/schema/influencers";
+import { socialConnections } from "@/db/schema/social";
 import { influencerProfiles } from "@/db/schema/users";
 import {
   formErrors,
@@ -144,6 +145,19 @@ export async function saveOwnProfile(
         await tx
           .insert(influencerPlatforms)
           .values(platforms.map((row) => ({ ...row, profileId: id })));
+      // Bağlı hesabın doğrulanmış takipçi sayısı, beyan edilen sayının yerine geçer (#21).
+      await tx
+        .update(influencerPlatforms)
+        .set({ followers: sql`${socialConnections.followers}` })
+        .from(socialConnections)
+        .where(
+          and(
+            eq(influencerPlatforms.profileId, id),
+            eq(socialConnections.userId, userId),
+            eq(socialConnections.platform, influencerPlatforms.platform),
+            isNotNull(socialConnections.followers),
+          ),
+        );
       return id;
     });
     return {
