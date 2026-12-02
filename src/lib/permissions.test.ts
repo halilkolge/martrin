@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { userRole } from "@/db/schema/users";
 
 import {
+  accountLinkFor,
   canAccess,
   homeFor,
   PANEL_LINKS,
@@ -98,5 +99,26 @@ describe("rol paneli (#122)", () => {
     for (const role of ROLES)
       for (const link of sellerNav(role))
         expect(canAccess(role, link.href), `${role} ${link.href}`).toBe(true);
+  });
+
+  it("baş harf rozeti influencer'da profile, diğer panellilerde panele gider (#125)", () => {
+    expect(accountLinkFor("influencer")).toEqual({
+      href: "/panel/satici/profil",
+      label: "Profilim",
+    });
+    expect(accountLinkFor("space_owner")).toEqual({
+      href: "/panel/satici",
+      label: "Panelim",
+    });
+    expect(accountLinkFor("admin")).toEqual({
+      href: "/yonetim",
+      label: "Panelim",
+    });
+    for (const role of ["advertiser", "agency", null, "x"])
+      expect(accountLinkFor(role), String(role)).toBeNull();
+    for (const role of ROLES) {
+      const link = accountLinkFor(role);
+      if (link) expect(canAccess(role, link.href), role).toBe(true);
+    }
   });
 });

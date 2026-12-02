@@ -122,9 +122,9 @@ test.describe("kayıt ve giriş", () => {
     );
   });
 
-  for (const [label, role] of [
-    ["Influencer'ım", "influencer"],
-    ["Reklam alanım var (billboard, ekran)", "space_owner"],
+  for (const [label, role, landing] of [
+    ["Influencer'ım", "influencer", /\/panel\/satici\/profil$/],
+    ["Reklam alanım var (billboard, ekran)", "space_owner", /\/panel\/satici$/],
   ] as const) {
     test(`kayıtta "${label}" seçen ${role} olur ve satıcı paneline gider (#125)`, async ({
       page,
@@ -139,7 +139,8 @@ test.describe("kayıt ve giriş", () => {
       await page.getByLabel("E-posta").fill(email);
       await page.getByLabel("Şifre").fill(PASSWORD);
       await page.getByRole("button", { name: "Hesap aç" }).click();
-      await expect(page).toHaveURL(/\/panel\/satici$/);
+      // Profili olmayan influencer önce profil sayfasına düşer.
+      await expect(page).toHaveURL(landing);
       await expect(
         page.getByRole("navigation", { name: "Panel menüsü" }),
       ).toBeVisible();

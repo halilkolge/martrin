@@ -36,6 +36,13 @@ export default async function ProfilePage({ searchParams }: PageProps) {
       <h1 className="font-display text-[28px] font-semibold leading-tight tracking-tight md:text-[34px]">
         {profile ? "Profili düzenle" : "Profil oluştur"}
       </h1>
+      {profile ? null : (
+        <p className="-mt-3 text-muted">
+          Hoş geldin! Reklam alacağın platformları (Instagram, TikTok, YouTube…)
+          aşağıdaki Platformlar bölümünden seç, profil bağlantını ve takipçi
+          sayını yaz. Profilin yönetici onayından sonra vitrinde görünür.
+        </p>
+      )}
       <SocialConnections
         enabled={enabled}
         connections={connections}

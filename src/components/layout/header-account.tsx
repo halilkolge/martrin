@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
-import { homeFor } from "@/lib/permissions";
+import { accountLinkFor } from "@/lib/permissions";
 
 const BADGE_CLASS =
   "hidden size-11 place-items-center rounded-full bg-violet font-display font-semibold text-ink sm:grid";
@@ -38,7 +38,7 @@ export function HeaderAccount() {
     );
   }
 
-  const home = homeFor(data.user.role);
+  const account = accountLinkFor(data.user.role);
 
   async function signOut() {
     await authClient.signOut();
@@ -48,20 +48,20 @@ export function HeaderAccount() {
   return (
     <span className="flex items-center gap-2 sm:pl-2">
       {/* Dar ekranda yer yok: baş harfler 640px'ten itibaren görünür. */}
-      {home === "/" ? (
+      {account ? (
+        <Link
+          href={account.href}
+          title={`${data.user.name} · ${account.label}`}
+          className={`${BADGE_CLASS} transition hover:bg-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime`}
+        >
+          <span className="sr-only">{account.label}</span>
+          <span aria-hidden="true">{initials(data.user.name)}</span>
+        </Link>
+      ) : (
         <span title={data.user.name} className={BADGE_CLASS}>
           <span className="sr-only">{data.user.name}</span>
           <span aria-hidden="true">{initials(data.user.name)}</span>
         </span>
-      ) : (
-        <Link
-          href={home}
-          title={`${data.user.name} · Panelim`}
-          className={`${BADGE_CLASS} transition hover:bg-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime`}
-        >
-          <span className="sr-only">Panelim</span>
-          <span aria-hidden="true">{initials(data.user.name)}</span>
-        </Link>
       )}
       <button
         type="button"

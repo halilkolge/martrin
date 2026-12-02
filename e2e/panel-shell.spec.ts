@@ -53,7 +53,8 @@ function panelMenu(page: Page) {
 
 test.describe("rol paneli", () => {
   for (const [role, target] of [
-    ["influencer", /\/panel\/satici$/],
+    // Profili olmayan influencer önce profilini tamamlar (#125).
+    ["influencer", /\/panel\/satici\/profil$/],
     ["space_owner", /\/panel\/satici$/],
     ["admin", /\/yonetim$/],
     ["advertiser", /:\d+\/$/],
@@ -104,9 +105,9 @@ test.describe("rol paneli", () => {
     );
     await page
       .getByRole("banner")
-      .getByRole("link", { name: "Panelim" })
+      .getByRole("link", { name: "Profilim" })
       .click();
-    await expect(page).toHaveURL(/\/panel\/satici$/);
+    await expect(page).toHaveURL(/\/panel\/satici\/profil$/);
   });
 
   test("reklam veren panel menüsü ve panel rozeti görmez", async ({ page }) => {
