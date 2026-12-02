@@ -5,12 +5,12 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { HeaderAccount } from "./header-account";
 import { PanelLinks } from "./panel-links";
 
+// "İlanlar & ihaleler" sayfası #34 ile gelince menüye eklenir.
 const NAV_LINKS = [
-  { href: "#", label: "Keşfet" },
-  { href: "#", label: "Reklam alanları" },
-  { href: "#", label: "Influencer'lar" },
-  { href: "#", label: "İlanlar & ihaleler" },
-  { href: "#", label: "Ücretler" },
+  { href: "/", label: "Keşfet" },
+  { href: "/alanlar", label: "Reklam alanları" },
+  { href: "/influencerlar", label: "Influencer'lar" },
+  { href: "/ucretler", label: "Ücretler" },
 ] as const;
 
 /** Koyu zeminli site başlığı. Prototipteki menü metinleriyle kurulur. */
@@ -19,7 +19,7 @@ export function SiteHeader() {
     <header className="bg-ink text-white">
       <div className="mx-auto flex h-[84px] w-full max-w-[1480px] items-center gap-4 px-4 sm:px-8 lg:px-12">
         <Link
-          href="#"
+          href="/"
           aria-label="Martrin ana sayfa"
           className="flex shrink-0 items-center gap-3"
         >
@@ -46,7 +46,7 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-2.5">
           <Link
-            href="#"
+            href="/sepet"
             className="inline-flex h-11 items-center gap-2 rounded-2xl bg-lime px-4 font-display text-[15px] font-medium text-ink transition hover:brightness-95"
           >
             <svg
