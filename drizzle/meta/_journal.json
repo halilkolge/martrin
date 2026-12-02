@@ -71,6 +71,13 @@
       "when": 1796140726783,
       "tag": "0009_loving_serpent_society",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796220002300,
+      "tag": "0010_harsh_colonel_america",
+      "breakpoints": true
     }
   ]
 }
