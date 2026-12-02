@@ -6,7 +6,12 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
-import { fieldErrors, signUpSchema } from "@/lib/auth-schemas";
+import {
+  ACCOUNT_TYPE_LABELS,
+  ACCOUNT_TYPES,
+  fieldErrors,
+  signUpSchema,
+} from "@/lib/auth-schemas";
 import { safeNext } from "@/lib/safe-next";
 
 import { FormMessage, GENERIC_ERROR, RATE_LIMIT_ERROR } from "./auth-shell";
@@ -27,6 +32,7 @@ export function SignUpForm({ next }: { next?: string }) {
       name: form.get("name"),
       email: form.get("email"),
       password: form.get("password"),
+      accountType: form.get("accountType"),
     });
     setFormError(undefined);
     if (!parsed.success) {
@@ -47,13 +53,42 @@ export function SignUpForm({ next }: { next?: string }) {
       );
       return;
     }
-    router.push(safeNext(next));
+    // next yoksa /panel hesap türüne göre açılış sayfasına yönlendirir (#122).
+    router.push(next ? safeNext(next) : "/panel");
     router.refresh();
   }
 
   return (
     <form noValidate onSubmit={onSubmit} className="grid gap-4">
       {formError ? <FormMessage tone="error">{formError}</FormMessage> : null}
+      <fieldset
+        className="grid gap-2"
+        aria-describedby={errors.accountType ? "account-type-error" : undefined}
+      >
+        <legend className="mb-1.5 font-display text-[15px] font-medium">
+          Hesap türü
+        </legend>
+        {ACCOUNT_TYPES.map((type) => (
+          <label
+            key={type}
+            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-line px-4 has-[:checked]:border-ink has-[:checked]:bg-lime has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-violet"
+          >
+            <input
+              type="radio"
+              name="accountType"
+              value={type}
+              defaultChecked={type === "advertiser"}
+              className="size-4 accent-ink"
+            />
+            {ACCOUNT_TYPE_LABELS[type]}
+          </label>
+        ))}
+        {errors.accountType ? (
+          <p id="account-type-error" className="text-[13px] text-bad">
+            {errors.accountType}
+          </p>
+        ) : null}
+      </fieldset>
       <Input
         label="Ad soyad ya da marka adı"
         name="name"

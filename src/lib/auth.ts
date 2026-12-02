@@ -4,7 +4,11 @@ import { nextCookies } from "better-auth/next-js";
 
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth-schemas";
+import {
+  accountTypeSchema,
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+} from "@/lib/auth-schemas";
 import { logger } from "@/lib/logger";
 
 /** Martrin kimlik doğrulaması (#10a): e-posta + şifre, oturum, hız sınırı. */
@@ -31,6 +35,23 @@ export const auth = betterAuth({
     additionalFields: {
       // Rol istemciden alınmaz; her yeni hesap reklam veren olarak açılır (#11 rolleri yönetir).
       role: { type: "string", input: false, defaultValue: "advertiser" },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Rol istemciden yazılamaz (input: false); yalnız kayıt isteğinde ve yalnız izinli
+        // üç hesap türünden biriyle belirlenir. Diğer her durum reklam veren olur (#125).
+        before: async (user, ctx) => {
+          const type =
+            ctx?.path === "/sign-up/email"
+              ? accountTypeSchema.safeParse(ctx.body?.accountType)
+              : null;
+          return {
+            data: { ...user, role: type?.success ? type.data : "advertiser" },
+          };
+        },
+      },
     },
   },
   session: { expiresIn: 60 * 60 * 24 * 30 },

@@ -65,6 +65,16 @@ export function homeFor(role: string | null | undefined): string {
 
 export type NavLink = { href: string; label: string };
 
+/** Header'daki baş harf rozetinin hedefi (#125): influencer'da profil, diğer panellilerde panel. */
+export function accountLinkFor(
+  role: string | null | undefined,
+): NavLink | null {
+  if (role === "influencer")
+    return { href: "/panel/satici/profil", label: "Profilim" };
+  const home = homeFor(role);
+  return home === "/" ? null : { href: home, label: "Panelim" };
+}
+
 const SHARED_SELLER_NAV: readonly NavLink[] = [
   { href: "/panel/ekip", label: "Ekibim" },
   { href: "/panel/kazanc", label: "Kazanç defteri" },
