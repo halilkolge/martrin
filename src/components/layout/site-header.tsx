@@ -5,11 +5,11 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { HeaderAccount } from "./header-account";
 import { PanelLinks } from "./panel-links";
 
-// "İlanlar & ihaleler" sayfası #34 ile gelince menüye eklenir.
 const NAV_LINKS = [
   { href: "/", label: "Keşfet" },
   { href: "/alanlar", label: "Reklam alanları" },
   { href: "/influencerlar", label: "Influencer'lar" },
+  { href: "/ilanlar", label: "İlanlar & ihaleler" },
   { href: "/ucretler", label: "Ücretler" },
 ] as const;
 
