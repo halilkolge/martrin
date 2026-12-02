@@ -5,3 +5,4 @@ export * from "./spaces";
 export * from "./users";
 export * from "./settings";
 export * from "./availability";
+export * from "./social";
