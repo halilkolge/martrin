@@ -1,9 +1,12 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
+import { eq } from "drizzle-orm";
 import { nextCookies } from "better-auth/next-js";
 
 import { db } from "@/db/client";
 import * as schema from "@/db/schema";
+import { users } from "@/db/schema/users";
 import {
   accountTypeSchema,
   MAX_PASSWORD_LENGTH,
@@ -38,6 +41,22 @@ export const auth = betterAuth({
     },
   },
   databaseHooks: {
+    session: {
+      create: {
+        // Yöneticinin askıya aldığı hesap oturum açamaz (#135); şifre doğrulandıktan sonra çalışır.
+        before: async (session) => {
+          const [user] = await db
+            .select({ suspendedAt: users.suspendedAt })
+            .from(users)
+            .where(eq(users.id, session.userId));
+          if (user?.suspendedAt)
+            throw new APIError("FORBIDDEN", {
+              code: "ACCOUNT_SUSPENDED",
+              message: "Hesap askıya alındı.",
+            });
+        },
+      },
+    },
     user: {
       create: {
         // Rol istemciden yazılamaz (input: false); yalnız kayıt isteğinde ve yalnız izinli

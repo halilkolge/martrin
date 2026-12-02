@@ -11,6 +11,9 @@ import { safeNext } from "@/lib/safe-next";
 
 import { FormMessage, GENERIC_ERROR, RATE_LIMIT_ERROR } from "./auth-shell";
 
+const SUSPENDED =
+  "Hesabın askıya alındı. Bir yanlışlık olduğunu düşünüyorsan İletişim sayfasından bize yaz.";
+
 const INVALID_CREDENTIALS =
   "E-posta ya da şifre yanlış. Tekrar dene ya da şifreni sıfırla.";
 
@@ -40,9 +43,11 @@ export function SignInForm({ next }: { next?: string }) {
       setFormError(
         error.status === 429
           ? RATE_LIMIT_ERROR
-          : error.status === 401 || error.code === "INVALID_EMAIL_OR_PASSWORD"
-            ? INVALID_CREDENTIALS
-            : GENERIC_ERROR,
+          : error.code === "ACCOUNT_SUSPENDED"
+            ? SUSPENDED
+            : error.status === 401 || error.code === "INVALID_EMAIL_OR_PASSWORD"
+              ? INVALID_CREDENTIALS
+              : GENERIC_ERROR,
       );
       return;
     }
