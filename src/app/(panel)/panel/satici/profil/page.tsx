@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { FollowerProofs } from "@/components/seller/follower-proofs";
 import { ProfileForm } from "@/components/seller/profile-form";
 import { SocialConnections } from "@/components/seller/social-connections";
 import { requireRole } from "@/server/auth/session";
+import {
+  listProofs,
+  proofPlatforms,
+} from "@/server/influencers/follower-proofs";
 import { getOwnProfile } from "@/server/influencers/owner";
 import { listConnections } from "@/server/social/connections";
 import { enabledProviders } from "@/server/social/providers";
@@ -25,6 +30,10 @@ export default async function ProfilePage({ searchParams }: PageProps) {
   const enabled = enabledProviders();
   const connections = enabled.length ? await listConnections(user.id) : [];
   const result = (await searchParams).sosyal;
+  const [proofTargets, proofs] = await Promise.all([
+    proofPlatforms(user.id),
+    listProofs([user.id]),
+  ]);
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8">
@@ -52,6 +61,7 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         result={typeof result === "string" ? result : undefined}
       />
       <ProfileForm profile={profile} connections={connections} />
+      <FollowerProofs platforms={proofTargets} proofs={proofs} />
     </div>
   );
 }

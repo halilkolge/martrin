@@ -13,8 +13,11 @@ import { TYPE_LABELS } from "@/components/spaces/space-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { PLATFORMS } from "@/lib/influencer-options";
 import type { PendingInfluencer } from "@/server/admin/influencer-queue";
 import type { PendingSpace } from "@/server/admin/space-queue";
+
+const PLATFORM_LABEL = new Map<string, string>(PLATFORMS);
 
 type Review = (
   id: string,
@@ -58,6 +61,10 @@ export function SpaceQueue({
               id={profile.id}
               heading={`Yeni influencer: @${profile.handle}`}
               detail={`${profile.displayName} · ${profile.city} · ${profile.niche}`}
+              links={profile.proofs.map((proof) => ({
+                href: `/api/takipci-kaniti/${proof.id}`,
+                label: `${PLATFORM_LABEL.get(proof.platform) ?? proof.platform} ekran görüntüsü`,
+              }))}
               review={reviewInfluencerAction}
               onDone={setNotice}
             />
@@ -76,10 +83,12 @@ function QueueItem({
   detail,
   review,
   onDone,
+  links = [],
 }: {
   id: string;
   heading: string;
   detail: string;
+  links?: { href: string; label: string }[];
   review: Review;
   onDone: (message: string) => void;
 }) {
@@ -111,6 +120,21 @@ function QueueItem({
     >
       <b>{heading}</b>
       <p className="text-[14px] text-muted">{detail}</p>
+      {links.length ? (
+        <p className="flex flex-wrap gap-x-4 text-[14px]">
+          {links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noopener"
+              className="underline"
+            >
+              {link.label}
+            </a>
+          ))}
+        </p>
+      ) : null}
       {errors.form ? (
         <FormMessage tone="error">{errors.form}</FormMessage>
       ) : null}
