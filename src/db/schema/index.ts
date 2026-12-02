@@ -6,3 +6,4 @@ export * from "./users";
 export * from "./settings";
 export * from "./availability";
 export * from "./social";
+export * from "./briefs";

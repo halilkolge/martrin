@@ -85,6 +85,13 @@
       "when": 1796236653248,
       "tag": "0011_rapid_oracle",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796242785345,
+      "tag": "0012_flat_king_cobra",
+      "breakpoints": true
     }
   ]
 }
