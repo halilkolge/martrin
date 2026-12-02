@@ -98,3 +98,12 @@ export function sellerNav(role: string | null | undefined): NavLink[] {
     ];
   return [];
 }
+
+/** Rollerin ekrandaki adları (#135). */
+export const ROLE_LABELS: Record<Role, string> = {
+  advertiser: "Reklam veren",
+  influencer: "Influencer",
+  space_owner: "Alan sahibi",
+  agency: "Ajans",
+  admin: "Yönetici",
+};
