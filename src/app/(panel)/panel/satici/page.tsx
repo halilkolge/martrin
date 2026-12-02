@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { PanelPlaceholder } from "@/components/panel/panel-placeholder";
 import { InfluencerOverview } from "@/components/seller/influencer-overview";
 import { OwnedSpaces } from "@/components/seller/owned-spaces";
+import { getSettings } from "@/server/admin/settings";
 import { requireRole } from "@/server/auth/session";
 import { getOwnProfile } from "@/server/influencers/owner";
 import { getOwnedSpaces } from "@/server/spaces/owner";
@@ -24,7 +25,10 @@ export default async function PanelSaticiPage() {
       {user.role === "space_owner" ? (
         <OwnedSpaces spaces={await getOwnedSpaces(user.id)} />
       ) : (
-        <InfluencerOverview profile={await getOwnProfile(user.id)} />
+        <InfluencerOverview
+          profile={await getOwnProfile(user.id)}
+          minFollowers={(await getSettings()).minFollowers}
+        />
       )}
     </div>
   );
