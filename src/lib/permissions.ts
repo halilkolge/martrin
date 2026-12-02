@@ -55,3 +55,36 @@ export function canAccess(
 export function visiblePanelLinks(role: string | null | undefined) {
   return PANEL_LINKS.filter((link) => canAccess(role, link.href));
 }
+
+/** Girişten sonraki açılış sayfası: satıcı rolleri ve yönetici kendi paneline, diğerleri ana sayfaya. */
+export function homeFor(role: string | null | undefined): string {
+  if (role === "influencer" || role === "space_owner") return "/panel/satici";
+  if (role === "admin") return "/yonetim";
+  return "/";
+}
+
+export type NavLink = { href: string; label: string };
+
+const SHARED_SELLER_NAV: readonly NavLink[] = [
+  { href: "/panel/ekip", label: "Ekibim" },
+  { href: "/panel/kazanc", label: "Kazanç defteri" },
+];
+
+/** Satıcı panelinin yan menüsü (#122); reklam veren, ajans ve yönetici için boş. */
+export function sellerNav(role: string | null | undefined): NavLink[] {
+  const overview = { href: "/panel/satici", label: "Genel bakış" };
+  if (role === "space_owner")
+    return [
+      overview,
+      { href: "/panel/satici/alanlar/yeni", label: "Yeni alan" },
+      ...SHARED_SELLER_NAV,
+    ];
+  if (role === "influencer")
+    return [
+      overview,
+      { href: "/panel/satici/profil", label: "Profilim" },
+      { href: "/panel/satici/paketler/yeni", label: "Yeni paket" },
+      ...SHARED_SELLER_NAV,
+    ];
+  return [];
+}

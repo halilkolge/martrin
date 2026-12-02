@@ -4,8 +4,10 @@ import { userRole } from "@/db/schema/users";
 
 import {
   canAccess,
+  homeFor,
   PANEL_LINKS,
   ROLES,
+  sellerNav,
   visiblePanelLinks,
 } from "./permissions";
 
@@ -55,5 +57,46 @@ describe("izin tablosu", () => {
       "Reklam veren paneli",
     ]);
     expect(visiblePanelLinks("admin")).toHaveLength(5);
+  });
+});
+
+describe("rol paneli (#122)", () => {
+  it("girişten sonra rolün açılış sayfasına gider", () => {
+    expect(homeFor("influencer")).toBe("/panel/satici");
+    expect(homeFor("space_owner")).toBe("/panel/satici");
+    expect(homeFor("admin")).toBe("/yonetim");
+    expect(homeFor("advertiser")).toBe("/");
+    expect(homeFor("agency")).toBe("/");
+    expect(homeFor(null)).toBe("/");
+    expect(homeFor("x")).toBe("/");
+  });
+
+  it("açılış sayfası her rol için açık", () => {
+    for (const role of ROLES)
+      expect(canAccess(role, homeFor(role)), role).toBe(true);
+  });
+
+  it("satıcı menüsü role özel; diğer rollerde boş", () => {
+    expect(sellerNav("space_owner").map((link) => link.label)).toEqual([
+      "Genel bakış",
+      "Yeni alan",
+      "Ekibim",
+      "Kazanç defteri",
+    ]);
+    expect(sellerNav("influencer").map((link) => link.label)).toEqual([
+      "Genel bakış",
+      "Profilim",
+      "Yeni paket",
+      "Ekibim",
+      "Kazanç defteri",
+    ]);
+    for (const role of ["advertiser", "agency", "admin", null, "x"])
+      expect(sellerNav(role), String(role)).toEqual([]);
+  });
+
+  it("menüdeki her bağlantı o rol için açık", () => {
+    for (const role of ROLES)
+      for (const link of sellerNav(role))
+        expect(canAccess(role, link.href), `${role} ${link.href}`).toBe(true);
   });
 });
