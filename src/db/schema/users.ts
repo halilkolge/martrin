@@ -37,6 +37,8 @@ export const users = pgTable(
     // Better Auth çekirdek alanları (#10).
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
+    // Yönetici askıya aldıysa dolu; askıdaki hesap oturum açamaz (#135).
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
