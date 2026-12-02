@@ -19,6 +19,11 @@ export const userRole = pgEnum("user_role", [
   "admin",
 ]);
 export const gender = pgEnum("gender", ["female", "male", "other"]);
+export const influencerStatus = pgEnum("influencer_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
 
 export const users = pgTable(
   "users",
@@ -64,6 +69,13 @@ export const influencerProfiles = pgTable(
     avatarUrl: text("avatar_url"),
     skills: text("skills").array().notNull().default([]),
     verified: boolean("verified").notNull().default(false),
+    // Onay kuyruğu (#124): vitrinde yalnız onaylı profil görünür.
+    status: influencerStatus("status").notNull().default("pending"),
+    rejectionReason: text("rejection_reason"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

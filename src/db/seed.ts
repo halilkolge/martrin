@@ -56,6 +56,7 @@ export async function seedDatabase(): Promise<void> {
           avatarUrl,
           skills: [...skills],
           verified,
+          status: "approved",
         })
         .onConflictDoUpdate({
           target: influencerProfiles.handle,
@@ -67,6 +68,7 @@ export async function seedDatabase(): Promise<void> {
             avatarUrl,
             skills: [...skills],
             verified,
+            status: "approved",
           },
         });
     }
