@@ -64,6 +64,13 @@
       "when": 1795967335974,
       "tag": "0008_majestic_robin_chapel",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796140726783,
+      "tag": "0009_loving_serpent_society",
+      "breakpoints": true
     }
   ]
 }

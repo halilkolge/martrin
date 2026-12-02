@@ -6,6 +6,7 @@ const PUBLIC_WRITE_SPECS = [
   "**/influencer-profile.spec.ts",
   "**/space-create.spec.ts",
   "**/space-queue.spec.ts",
+  "**/availability.spec.ts",
 ];
 
 export default defineConfig({
