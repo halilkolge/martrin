@@ -122,7 +122,7 @@ export function FollowerProofs({
               </option>
             ))}
           </Select>
-          <div className="grid gap-1.5">
+          <div className="grid min-w-0 gap-1.5">
             <label htmlFor="proof-file" className="text-sm font-medium">
               Ekran görüntüsü
             </label>
@@ -131,7 +131,7 @@ export function FollowerProofs({
               name="file"
               type="file"
               accept="image/png,image/jpeg"
-              className="min-h-11 rounded-2xl border border-line bg-white px-3 py-2 text-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
+              className="min-h-11 w-full min-w-0 rounded-2xl border border-line bg-white px-3 py-2 text-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
             />
           </div>
           <Button type="submit" loading={pending}>
