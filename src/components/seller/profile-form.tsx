@@ -22,15 +22,31 @@ import {
   formErrors,
   profileFields,
   profileFormSchema,
+  suggestHandle,
 } from "@/lib/influencer-profile-form";
 import type { OwnProfile } from "@/server/influencers/owner";
+import type { ConnectionView } from "@/server/social/connections";
 
-export function ProfileForm({ profile }: { profile: OwnProfile | null }) {
+export function ProfileForm({
+  profile,
+  connections = [],
+}: {
+  profile: OwnProfile | null;
+  /** API ile bağlı hesaplar: bu platformlar formda düzenlenmez (#132). */
+  connections?: ConnectionView[];
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
   const platformOf = new Map(profile?.platforms.map((p) => [p.platform, p]));
+  const verified = new Map(
+    connections
+      .filter((c) => c.followers !== null)
+      .map((c) => [c.platform as string, c]),
+  );
+  const suggested =
+    connections.map((c) => suggestHandle(c.username)).find(Boolean) ?? "";
 
   // onSubmit: React 19 form action'ı hatada da alanları sıfırlar.
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -72,6 +88,7 @@ export function ProfileForm({ profile }: { profile: OwnProfile | null }) {
             label="Kullanıcı adı"
             hint="Profil adresin olur: martrin/influencer/kullanici.adi. Sonradan değiştirilemez."
             autoComplete="off"
+            defaultValue={suggested}
             error={errors.handle}
           />
         )}
@@ -146,6 +163,24 @@ export function ProfileForm({ profile }: { profile: OwnProfile | null }) {
         <h2 className="font-display text-[20px] font-medium">Platformlar</h2>
         {PLATFORMS.map(([platform, label]) => {
           const current = platformOf.get(platform);
+          const connected = verified.get(platform);
+          if (connected)
+            return (
+              <div
+                key={platform}
+                data-verified-platform={platform}
+                className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4 last:border-0 last:pb-0"
+              >
+                <b>{label}</b>
+                <span className="text-[14px]">
+                  API ile doğrulandı
+                  {connected.username
+                    ? ` · @${connected.username.replace(/^@/, "")}`
+                    : ""}{" "}
+                  · {connected.followers?.toLocaleString("tr-TR")} takipçi
+                </span>
+              </div>
+            );
           return (
             <div
               key={platform}

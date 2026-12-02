@@ -9,15 +9,11 @@ import { PROVIDERS, type SocialProvider } from "@/server/social/providers";
 const RESULTS: Record<string, { tone: "error" | "success"; text: string }> = {
   baglandi: {
     tone: "success",
-    text: "Hesabın bağlandı, takipçi sayın doğrulandı.",
+    text: "Hesabın bağlandı. Kullanıcı adın ve takipçi sayın platformdan geldi, profilin doğrulanmış olarak işaretlendi.",
   },
   iptal: {
     tone: "error",
     text: "Bağlantı iptal edildi. İstersen yeniden dene.",
-  },
-  "profil-yok": {
-    tone: "error",
-    text: "Hesap bağlamadan önce profilini kaydet.",
   },
   alinmis: {
     tone: "error",

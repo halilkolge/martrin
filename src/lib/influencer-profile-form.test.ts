@@ -4,6 +4,7 @@ import {
   formErrors,
   isPlatformUrl,
   profileFormSchema,
+  suggestHandle,
   type ProfileFormInput,
 } from "./influencer-profile-form";
 import { SOCIAL_PLATFORMS } from "./search-params";
@@ -127,5 +128,20 @@ describe("profileFormSchema", () => {
     expect(
       profileFormSchema.parse(input({ skills: ["Reels", "<script>"] })).skills,
     ).toEqual(["Reels"]);
+  });
+});
+
+describe("kullanıcı adı önerisi (#132)", () => {
+  it("bağlı hesabın adını Martrin kuralına uydurur", () => {
+    expect(suggestHandle("@elif.mutfakta")).toBe("elif.mutfakta");
+    expect(suggestHandle("Şükrü Öztürk")).toBe("sukruozturk");
+    expect(suggestHandle("IşıL_99")).toBe("isil_99");
+    expect(suggestHandle("a".repeat(40))).toBe("a".repeat(30));
+  });
+
+  it("uymayan ya da boş adda öneri yok", () => {
+    expect(suggestHandle("@x")).toBe("");
+    expect(suggestHandle("😀😀😀")).toBe("");
+    expect(suggestHandle(null)).toBe("");
   });
 });

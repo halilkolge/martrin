@@ -40,7 +40,10 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         <p className="-mt-3 text-muted">
           Hoş geldin! Reklam alacağın platformları (Instagram, TikTok, YouTube…)
           aşağıdaki Platformlar bölümünden seç, profil bağlantını ve takipçi
-          sayını yaz. Profilin yönetici onayından sonra vitrinde görünür.
+          sayını yaz.{" "}
+          {enabled.length
+            ? "Hesabını Hesap doğrulama bölümünden bağlarsan kullanıcı adın ve takipçi sayın otomatik gelir, profilin onay beklemeden yayına çıkar. Bağlamazsan yönetici onayından sonra vitrinde görünür."
+            : "Profilin yönetici onayından sonra vitrinde görünür."}
         </p>
       )}
       <SocialConnections
@@ -48,7 +51,7 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         connections={connections}
         result={typeof result === "string" ? result : undefined}
       />
-      <ProfileForm profile={profile} />
+      <ProfileForm profile={profile} connections={connections} />
     </div>
   );
 }
