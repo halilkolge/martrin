@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, lt, ne, or } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { influencerPlatforms } from "@/db/schema/influencers";
@@ -9,7 +9,6 @@ import {
   PROVIDERS,
   SocialApiError,
   credentials,
-  type AccountStats,
   type SocialProvider,
   type TokenSet,
 } from "./providers";
@@ -63,38 +62,72 @@ function errorText(error: unknown): string {
     : "Güncelleme başarısız. Biraz sonra tekrar denenecek.";
 }
 
-/** Doğrulanan takipçi sayısını influencer'ın vitrindeki platform satırına yazar. */
-async function applyFollowers(
-  executor: Pick<typeof db, "select" | "insert">,
-  userId: string,
-  provider: SocialProvider,
-  stats: AccountStats,
-) {
+type Executor = Pick<typeof db, "select" | "insert" | "update">;
+
+/**
+ * Bağlı hesapların doğrulanmış değerlerini profile yazar (#132): her bağlantının platform
+ * satırı (adres, takipçi) API'deki değerle yazılır, profil `verified` olur. Yöneticinin hiç
+ * incelemediği bekleyen profil otomatik onaylanır; yöneticinin reddettiği profil onaylanmaz.
+ * Profil yoksa bir şey yapmaz; profil kaydedilince yeniden çağrılır.
+ */
+export async function applyConnections(executor: Executor, userId: string) {
   const [profile] = await executor
     .select({ id: influencerProfiles.id })
     .from(influencerProfiles)
     .where(eq(influencerProfiles.userId, userId));
   if (!profile) return;
-  await executor
-    .insert(influencerPlatforms)
-    .values({
-      profileId: profile.id,
-      platform: provider,
-      url: PROVIDERS[provider].profileUrl(stats),
-      followers: stats.followers,
+  const rows = await executor
+    .select({
+      platform: socialConnections.platform,
+      externalId: socialConnections.externalId,
+      username: socialConnections.username,
+      followers: socialConnections.followers,
     })
-    .onConflictDoUpdate({
-      target: [influencerPlatforms.profileId, influencerPlatforms.platform],
-      set: {
-        url: PROVIDERS[provider].profileUrl(stats),
-        followers: stats.followers,
-      },
-    });
+    .from(socialConnections)
+    .where(
+      and(
+        eq(socialConnections.userId, userId),
+        isNotNull(socialConnections.followers),
+      ),
+    );
+  for (const row of rows) {
+    const provider = row.platform as SocialProvider;
+    const values = {
+      url: PROVIDERS[provider].profileUrl({
+        ...row,
+        followers: row.followers ?? 0,
+      }),
+      followers: row.followers ?? 0,
+    };
+    await executor
+      .insert(influencerPlatforms)
+      .values({ profileId: profile.id, platform: provider, ...values })
+      .onConflictDoUpdate({
+        target: [influencerPlatforms.profileId, influencerPlatforms.platform],
+        set: values,
+      });
+  }
+  const verified = rows.length > 0;
+  await executor
+    .update(influencerProfiles)
+    .set({ verified })
+    .where(eq(influencerProfiles.id, profile.id));
+  if (verified)
+    await executor
+      .update(influencerProfiles)
+      .set({ status: "approved" })
+      .where(
+        and(
+          eq(influencerProfiles.id, profile.id),
+          eq(influencerProfiles.status, "pending"),
+          isNull(influencerProfiles.reviewedAt),
+        ),
+      );
 }
 
-export type ConnectResult = "connected" | "no_profile" | "taken" | "disabled";
+export type ConnectResult = "connected" | "taken" | "disabled";
 
-/** OAuth dönüşündeki kodla hesabı bağlar, takipçi sayısını doğrular ve vitrine yazar. */
+/** OAuth dönüşündeki kodla hesabı bağlar, takipçi sayısını doğrular; profil varsa vitrine yazar. */
 export async function connectAccount(
   userId: string,
   provider: SocialProvider,
@@ -104,11 +137,6 @@ export async function connectAccount(
 ): Promise<ConnectResult> {
   const creds = credentials(provider);
   if (!creds) return "disabled";
-  const [profile] = await db
-    .select({ id: influencerProfiles.id })
-    .from(influencerProfiles)
-    .where(eq(influencerProfiles.userId, userId));
-  if (!profile) return "no_profile";
 
   const api = PROVIDERS[provider];
   const tokens = await api.exchange(creds, code, redirectUri, now);
@@ -142,7 +170,7 @@ export async function connectAccount(
         target: [socialConnections.userId, socialConnections.platform],
         set: values,
       });
-    await applyFollowers(tx, userId, provider, stats);
+    await applyConnections(tx, userId);
   });
   return "connected";
 }
@@ -151,16 +179,21 @@ export async function removeConnection(
   userId: string,
   provider: SocialProvider,
 ): Promise<"removed" | "not_found"> {
-  const removed = await db
-    .delete(socialConnections)
-    .where(
-      and(
-        eq(socialConnections.userId, userId),
-        eq(socialConnections.platform, provider),
-      ),
-    )
-    .returning({ id: socialConnections.id });
-  return removed.length ? "removed" : "not_found";
+  return db.transaction(async (tx) => {
+    const removed = await tx
+      .delete(socialConnections)
+      .where(
+        and(
+          eq(socialConnections.userId, userId),
+          eq(socialConnections.platform, provider),
+        ),
+      )
+      .returning({ id: socialConnections.id });
+    if (!removed.length) return "not_found";
+    // Son doğrulanmış bağlantı gidince doğrulanmış rozeti düşer; onay durumu korunur.
+    await applyConnections(tx, userId);
+    return "removed";
+  });
 }
 
 type ConnectionRow = typeof socialConnections.$inferSelect;
@@ -210,7 +243,7 @@ export async function syncConnection(
           lastError: null,
         })
         .where(eq(socialConnections.id, row.id));
-      await applyFollowers(tx, row.userId, provider, stats);
+      await applyConnections(tx, row.userId);
     });
     return true;
   } catch (error) {
