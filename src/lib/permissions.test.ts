@@ -81,6 +81,7 @@ describe("rol paneli (#122)", () => {
     expect(sellerNav("space_owner").map((link) => link.label)).toEqual([
       "Genel bakış",
       "Yeni alan",
+      "Ödeme bilgileri",
       "Ekibim",
       "Kazanç defteri",
     ]);
@@ -88,6 +89,7 @@ describe("rol paneli (#122)", () => {
       "Genel bakış",
       "Profilim",
       "Yeni paket",
+      "Ödeme bilgileri",
       "Ekibim",
       "Kazanç defteri",
     ]);

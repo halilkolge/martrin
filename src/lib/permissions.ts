@@ -76,6 +76,7 @@ export function accountLinkFor(
 }
 
 const SHARED_SELLER_NAV: readonly NavLink[] = [
+  { href: "/panel/satici/odeme", label: "Ödeme bilgileri" },
   { href: "/panel/ekip", label: "Ekibim" },
   { href: "/panel/kazanc", label: "Kazanç defteri" },
 ];

@@ -83,6 +83,7 @@ test.describe("rol paneli", () => {
       "Genel bakış",
       "Profilim",
       "Yeni paket",
+      "Ödeme bilgileri",
       "Ekibim",
       "Kazanç defteri",
     ]);
