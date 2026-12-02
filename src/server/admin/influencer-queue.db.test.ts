@@ -4,6 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 
 import { db, sql } from "@/db/client";
+import { platformSettings } from "@/db/schema/settings";
+import { socialConnections } from "@/db/schema/social";
 import { users } from "@/db/schema/users";
 import type { ProfileFormInput } from "@/lib/influencer-profile-form";
 import { SOCIAL_PLATFORMS } from "@/lib/search-params";
@@ -20,13 +22,22 @@ const HANDLE = `onay.${suffix}`;
 let adminId = "";
 let userId = "";
 
-function profile(bio = "Onay testi biyografisi."): ProfileFormInput {
+// Toplam takipçi yönetimdeki eşiğin (varsayılan 5.000) üstünde kalsın diye 12.000.
+function profile(
+  bio = "Onay testi biyografisi.",
+  followers = "12.000",
+): ProfileFormInput {
   const platforms = Object.fromEntries(
     SOCIAL_PLATFORMS.map((p) => [
       p,
       { enabled: false, url: "", followers: "" },
     ]),
   ) as ProfileFormInput["platforms"];
+  platforms.instagram = {
+    enabled: true,
+    url: `https://www.instagram.com/${HANDLE}`,
+    followers,
+  };
   return {
     handle: HANDLE,
     city: "Eskişehir",
@@ -68,6 +79,63 @@ beforeAll(async () => {
     .returning({ id: users.id });
   if (!user) throw new Error("Test kullanıcısı eklenemedi.");
   userId = user.id;
+});
+
+async function setMinFollowers(value: number | null) {
+  if (value === null)
+    await db
+      .delete(platformSettings)
+      .where(eq(platformSettings.key, "minFollowers"));
+  else
+    await db
+      .insert(platformSettings)
+      .values({ key: "minFollowers", value })
+      .onConflictDoUpdate({ target: platformSettings.key, set: { value } });
+}
+
+describe("takipçi eşiği (#13)", () => {
+  it("eşik altı profil taslak kalır, kuyruğa girmez; eşik aşılınca onaya düşer", async () => {
+    expect(
+      (await saveOwnProfile(userId, profile(undefined, "1.200"))).status,
+    ).toBe("saved");
+    expect((await getOwnProfile(userId))?.status).toBe("draft");
+    expect(
+      (await listPendingInfluencers()).some((row) => row.handle === HANDLE),
+    ).toBe(false);
+
+    // Yönetici eşiği düşürünce bir sonraki kayıtta onaya düşer; ayar her seferinde okunur.
+    const saved = await db
+      .select({ value: platformSettings.value })
+      .from(platformSettings)
+      .where(eq(platformSettings.key, "minFollowers"));
+    try {
+      await setMinFollowers(1_000);
+      await saveOwnProfile(userId, profile(undefined, "1.200"));
+      expect((await getOwnProfile(userId))?.status).toBe("pending");
+      await setMinFollowers(2_000);
+      await saveOwnProfile(userId, profile(undefined, "1.200"));
+      expect((await getOwnProfile(userId))?.status).toBe("draft");
+    } finally {
+      const value = saved[0]?.value;
+      await setMinFollowers(typeof value === "number" ? value : null);
+    }
+  });
+
+  it("bağlı ama eşik altı hesap otomatik onaylanmaz", async () => {
+    await db.insert(socialConnections).values({
+      userId,
+      platform: "youtube",
+      externalId: `UC-esik-${suffix}`,
+      username: "@esik",
+      accessToken: "v1:test",
+      followers: 300,
+    });
+    await saveOwnProfile(userId, profile(undefined, "1.200"));
+    expect(await getOwnProfile(userId)).toMatchObject({ status: "draft" });
+    await db
+      .delete(socialConnections)
+      .where(eq(socialConnections.userId, userId));
+  });
 });
 
 describe("influencer onay kuyruğu (#124)", () => {

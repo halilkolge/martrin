@@ -16,8 +16,11 @@ import {
 // Yazma işlemleri yalnız yönetici içindir; çağıran sunucu işlemi requireRole("/yonetim") ile başlar (#63).
 
 /** Kayıtlı ayarlar; eksik ya da bozuk değerde tanımlı varsayılan. */
-export async function getSettings(): Promise<Settings> {
-  const rows = await db
+/** `executor`: işlem içinden çağrılıyorsa aynı işlem (havuz tek bağlantılı, ayrı bağlantı beklerse kilitlenir). */
+export async function getSettings(
+  executor: Pick<typeof db, "select"> = db,
+): Promise<Settings> {
+  const rows = await executor
     .select({ key: platformSettings.key, value: platformSettings.value })
     .from(platformSettings)
     .where(inArray(platformSettings.key, SETTING_KEYS));

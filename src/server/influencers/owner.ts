@@ -33,7 +33,7 @@ export type OwnProfile = {
   gender: string;
   bio: string;
   skills: string[];
-  status: "pending" | "approved" | "rejected";
+  status: (typeof influencerProfiles.status.enumValues)[number];
   rejectionReason: string | null;
   platforms: { platform: Platform; url: string; followers: number }[];
   packages: OwnPackage[];
