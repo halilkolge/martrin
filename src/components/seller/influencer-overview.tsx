@@ -1,10 +1,19 @@
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatTRY } from "@/lib/format-try";
 import type { OwnProfile } from "@/server/influencers/owner";
+
+const STATUS: Record<
+  OwnProfile["status"],
+  { label: string; variant: BadgeVariant }
+> = {
+  approved: { label: "Yayında", variant: "success" },
+  pending: { label: "Onay bekliyor", variant: "warning" },
+  rejected: { label: "Reddedildi", variant: "neutral" },
+};
 
 /** Influencer'ın Satıcı panelindeki profil ve paket özeti (#18). */
 export function InfluencerOverview({
@@ -25,16 +34,32 @@ export function InfluencerOverview({
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-4 text-[14px]">
-              <Link
-                href={`/influencer/${profile.handle}`}
-                className="underline"
-              >
-                Herkese açık profil
-              </Link>
+              <Badge variant={STATUS[profile.status].variant}>
+                {STATUS[profile.status].label}
+              </Badge>
+              {profile.status === "approved" ? (
+                <Link
+                  href={`/influencer/${profile.handle}`}
+                  className="underline"
+                >
+                  Herkese açık profil
+                </Link>
+              ) : null}
               <Link href="/panel/satici/profil" className="underline">
                 Profili düzenle
               </Link>
             </div>
+            {profile.status === "pending" ? (
+              <p className="w-full text-[13px] text-muted">
+                Profilin yönetici onayından sonra vitrinde görünür.
+              </p>
+            ) : null}
+            {profile.status === "rejected" && profile.rejectionReason ? (
+              <p className="w-full text-[13px] text-muted">
+                Red gerekçesi: {profile.rejectionReason}. Profili düzenleyip
+                kaydedince yeniden onaya gönderilir.
+              </p>
+            ) : null}
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -2,7 +2,8 @@
 
 import { requireRole } from "@/server/auth/session";
 import { saveSettings } from "@/server/admin/settings";
-import { reviewSpace } from "@/server/admin/space-queue";
+import { reviewInfluencer } from "@/server/admin/influencer-queue";
+import { reviewSpace, type ReviewResult } from "@/server/admin/space-queue";
 
 export type ReviewActionState = {
   errors?: Record<string, string>;
@@ -16,15 +17,31 @@ export async function reviewSpaceAction(
   reason: string,
 ): Promise<ReviewActionState> {
   const admin = await requireRole("/yonetim");
-  const result = await reviewSpace(
-    admin.id,
-    spaceId,
-    decision === "reject" ? "reject" : "approve",
-    reason,
+  const safe = decision === "reject" ? "reject" : "approve";
+  return toState(await reviewSpace(admin.id, spaceId, safe, reason), safe);
+}
+
+/** Influencer profili onay kararı (#124). Yalnız yönetici. */
+export async function reviewInfluencerAction(
+  profileId: string,
+  decision: "approve" | "reject",
+  reason: string,
+): Promise<ReviewActionState> {
+  const admin = await requireRole("/yonetim");
+  const safe = decision === "reject" ? "reject" : "approve";
+  return toState(
+    await reviewInfluencer(admin.id, profileId, safe, reason),
+    safe,
   );
+}
+
+async function toState(
+  result: ReviewResult,
+  decision: "approve" | "reject",
+): Promise<ReviewActionState> {
   if (result.status === "invalid") return { errors: result.errors };
   if (result.status === "not_pending")
-    return { errors: { form: "Bu ilan artık onay beklemiyor." } };
+    return { errors: { form: "Bu kayıt artık onay beklemiyor." } };
   return { done: decision };
 }
 

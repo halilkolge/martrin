@@ -3,16 +3,33 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { reviewSpaceAction } from "@/app/(panel)/yonetim/actions";
+import {
+  reviewInfluencerAction,
+  reviewSpaceAction,
+  type ReviewActionState,
+} from "@/app/(panel)/yonetim/actions";
 import { FormMessage, GENERIC_ERROR } from "@/components/auth/auth-shell";
 import { TYPE_LABELS } from "@/components/spaces/space-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import type { PendingInfluencer } from "@/server/admin/influencer-queue";
 import type { PendingSpace } from "@/server/admin/space-queue";
 
-/** Prototip: Admin.tsx "Onay ve moderasyon kuyruğu" (#62). */
-export function SpaceQueue({ spaces }: { spaces: PendingSpace[] }) {
+type Review = (
+  id: string,
+  decision: "approve" | "reject",
+  reason: string,
+) => Promise<ReviewActionState>;
+
+/** Prototip: Admin.tsx "Onay ve moderasyon kuyruğu" (#62); influencer profilleri #124. */
+export function SpaceQueue({
+  spaces,
+  influencers,
+}: {
+  spaces: PendingSpace[];
+  influencers: PendingInfluencer[];
+}) {
   const [notice, setNotice] = useState<string | null>(null);
 
   return (
@@ -23,10 +40,29 @@ export function SpaceQueue({ spaces }: { spaces: PendingSpace[] }) {
       <div aria-live="polite">
         {notice ? <FormMessage tone="success">{notice}</FormMessage> : null}
       </div>
-      {spaces.length ? (
-        spaces.map((space) => (
-          <QueueItem key={space.id} space={space} onDone={setNotice} />
-        ))
+      {spaces.length || influencers.length ? (
+        <>
+          {spaces.map((space) => (
+            <QueueItem
+              key={space.id}
+              id={space.id}
+              heading={`Yeni alan: ${space.title}`}
+              detail={`${space.ownerName} · ${space.city} · ${space.district} · ${TYPE_LABELS[space.type]}`}
+              review={reviewSpaceAction}
+              onDone={setNotice}
+            />
+          ))}
+          {influencers.map((profile) => (
+            <QueueItem
+              key={profile.id}
+              id={profile.id}
+              heading={`Yeni influencer: @${profile.handle}`}
+              detail={`${profile.displayName} · ${profile.city} · ${profile.niche}`}
+              review={reviewInfluencerAction}
+              onDone={setNotice}
+            />
+          ))}
+        </>
       ) : (
         <p className="text-muted">Onay bekleyen ilan yok.</p>
       )}
@@ -35,10 +71,16 @@ export function SpaceQueue({ spaces }: { spaces: PendingSpace[] }) {
 }
 
 function QueueItem({
-  space,
+  id,
+  heading,
+  detail,
+  review,
   onDone,
 }: {
-  space: PendingSpace;
+  id: string;
+  heading: string;
+  detail: string;
+  review: Review;
   onDone: (message: string) => void;
 }) {
   const router = useRouter();
@@ -50,7 +92,7 @@ function QueueItem({
   function decide(decision: "approve" | "reject") {
     startTransition(async () => {
       try {
-        const result = await reviewSpaceAction(space.id, decision, reason);
+        const result = await review(id, decision, reason);
         setErrors(result.errors ?? {});
         if (result.done) {
           onDone(result.done === "approve" ? "Onaylandı." : "Reddedildi.");
@@ -64,14 +106,11 @@ function QueueItem({
 
   return (
     <article
-      data-queue-space-id={space.id}
+      data-queue-id={id}
       className="grid gap-1.5 rounded-2xl border border-line p-4"
     >
-      <b>Yeni alan: {space.title}</b>
-      <p className="text-[14px] text-muted">
-        {space.ownerName} · {space.city} · {space.district} ·{" "}
-        {TYPE_LABELS[space.type]}
-      </p>
+      <b>{heading}</b>
+      <p className="text-[14px] text-muted">{detail}</p>
       {errors.form ? (
         <FormMessage tone="error">{errors.form}</FormMessage>
       ) : null}

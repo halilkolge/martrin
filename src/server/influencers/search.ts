@@ -57,7 +57,8 @@ function escapeLikePattern(value: string): string {
 }
 
 function getConditions(params: InfluencerSearchParams): SQL[] {
-  const conditions: SQL[] = [];
+  // Vitrinde yalnız yönetici onaylı profiller (#124).
+  const conditions: SQL[] = [eq(influencerProfiles.status, "approved")];
 
   if (params.gender)
     conditions.push(eq(influencerProfiles.gender, params.gender));

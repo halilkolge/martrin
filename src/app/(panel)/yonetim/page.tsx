@@ -4,6 +4,7 @@ import { SettingsLog } from "@/components/admin/settings-log";
 import { SettingsPanel } from "@/components/admin/settings-panel";
 import { SpaceQueue } from "@/components/admin/space-queue";
 import { requireRole } from "@/server/auth/session";
+import { listPendingInfluencers } from "@/server/admin/influencer-queue";
 import { getSettings, listSettingChanges } from "@/server/admin/settings";
 import { listPendingSpaces } from "@/server/admin/space-queue";
 
@@ -14,8 +15,9 @@ export const metadata: Metadata = {
 
 export default async function YonetimPage() {
   await requireRole("/yonetim");
-  const [spaces, settings, changes] = await Promise.all([
+  const [spaces, influencers, settings, changes] = await Promise.all([
     listPendingSpaces(),
+    listPendingInfluencers(),
     getSettings(),
     listSettingChanges(),
   ]);
@@ -32,7 +34,7 @@ export default async function YonetimPage() {
           <SettingsPanel settings={settings} />
           <SettingsLog changes={changes} />
         </div>
-        <SpaceQueue spaces={spaces} />
+        <SpaceQueue spaces={spaces} influencers={influencers} />
       </div>
     </div>
   );
