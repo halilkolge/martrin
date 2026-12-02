@@ -122,6 +122,33 @@ test.describe("kayıt ve giriş", () => {
     );
   });
 
+  for (const [label, role] of [
+    ["Influencer'ım", "influencer"],
+    ["Reklam alanım var (billboard, ekran)", "space_owner"],
+  ] as const) {
+    test(`kayıtta "${label}" seçen ${role} olur ve satıcı paneline gider (#125)`, async ({
+      page,
+    }) => {
+      const email = newEmail();
+      await page.goto("/kayit");
+      await expect(
+        page.getByRole("radio", { name: "Reklam vermek istiyorum" }),
+      ).toBeChecked();
+      await page.getByRole("radio", { name: label }).check();
+      await page.getByLabel("Ad soyad ya da marka adı").fill("Deneme Satıcı");
+      await page.getByLabel("E-posta").fill(email);
+      await page.getByLabel("Şifre").fill(PASSWORD);
+      await page.getByRole("button", { name: "Hesap aç" }).click();
+      await expect(page).toHaveURL(/\/panel\/satici$/);
+      await expect(
+        page.getByRole("navigation", { name: "Panel menüsü" }),
+      ).toBeVisible();
+      const [row] = await sql<{ role: string }[]>`
+        select role from users where email = ${email}`;
+      expect(row?.role).toBe(role);
+    });
+  }
+
   test("dış adrese yönlendirme yapılmaz", async ({ page, baseURL }) => {
     const email = newEmail();
     await signUp(page, email);
