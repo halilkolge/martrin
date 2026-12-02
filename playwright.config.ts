@@ -14,6 +14,7 @@ const PUBLIC_WRITE_SPECS = [
   "**/space-create.spec.ts",
   "**/space-queue.spec.ts",
   "**/availability.spec.ts",
+  "**/social-auto-verify.spec.ts",
 ];
 
 export default defineConfig({

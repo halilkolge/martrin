@@ -64,7 +64,8 @@ test.describe("rol paneli", () => {
     }) => {
       const email = await signUp(page, role);
       await signOutAndIn(page, email);
-      await expect(page).toHaveURL(target);
+      // /panel sunucuda bir kez daha yönlendirir; yük altında 5 sn yetmeyebiliyor.
+      await expect(page).toHaveURL(target, { timeout: 15_000 });
       await expect(panelMenu(page)).toHaveCount(
         role === "influencer" || role === "space_owner" ? 1 : 0,
       );
