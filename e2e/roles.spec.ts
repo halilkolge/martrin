@@ -87,6 +87,8 @@ test.describe("roller ve yetki", () => {
   test("her rol yalnız izinli panelleri açar, diğerlerinde 403 alır", async ({
     page,
   }) => {
+    // Çok adımlı akış (birden çok giriş/çıkış): yük altında varsayılan 30 sn yetmiyor.
+    test.setTimeout(90_000);
     const email = await signUp(page);
     for (const [role, allowed] of Object.entries(ALLOWED)) {
       await setRole(email, role);

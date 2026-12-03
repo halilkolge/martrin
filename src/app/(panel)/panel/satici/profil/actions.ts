@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { profileFields } from "@/lib/influencer-profile-form";
 import { requireRole } from "@/server/auth/session";
 import { getSettings } from "@/server/admin/settings";
+import { deleteProof } from "@/server/influencers/follower-proofs";
 import { getOwnProfile, saveOwnProfile } from "@/server/influencers/owner";
 import { removeConnection } from "@/server/social/connections";
 import { isSocialProvider } from "@/server/social/providers";
@@ -43,4 +44,10 @@ export async function removeSocialAction(platform: string): Promise<void> {
   if (user.role !== "influencer" || !isSocialProvider(platform)) return;
   await removeConnection(user.id, platform);
   revalidatePath("/panel/satici/profil");
+}
+
+/** Takipçi kanıtını siler (#138); yalnız sahibinin kendi kaydı. */
+export async function removeProofAction(proofId: string): Promise<void> {
+  const user = await requireRole("/panel/satici/profil");
+  await deleteProof(user.id, proofId);
 }

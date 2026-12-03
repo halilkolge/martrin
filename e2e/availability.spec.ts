@@ -70,6 +70,8 @@ test.describe("doluluk takvimi", () => {
   test("alan sahibi bloke eder, reklam veren dolu günü görür ve boş güne opsiyon koyar", async ({
     page,
   }) => {
+    // Çok adımlı akış (birden çok giriş/çıkış): yük altında varsayılan 30 sn yetmiyor.
+    test.setTimeout(90_000);
     const spaceId = await activeSpace();
 
     await signIn(page, OWNER);

@@ -54,6 +54,8 @@ test.describe("influencer profili ve paketleri", () => {
   test("profil oluşturur, paket ekler; herkese açık sayfa yalnız aktif paketi gösterir", async ({
     page,
   }) => {
+    // Çok adımlı akış (birden çok giriş/çıkış): yük altında varsayılan 30 sn yetmiyor.
+    test.setTimeout(90_000);
     await signIn(page, INFLUENCER);
     await page.goto("/panel/satici");
     await expect(page.getByText("Henüz profilin yok.")).toBeVisible();

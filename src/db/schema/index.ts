@@ -8,3 +8,4 @@ export * from "./availability";
 export * from "./social";
 export * from "./briefs";
 export * from "./admin";
+export * from "./proofs-media";
