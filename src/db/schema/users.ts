@@ -23,6 +23,8 @@ export const influencerStatus = pgEnum("influencer_status", [
   "pending",
   "approved",
   "rejected",
+  // Toplam takipçi yönetim eşiğinin altında: kuyruğa girmez (#13).
+  "draft",
 ]);
 
 export const users = pgTable(

@@ -4,13 +4,16 @@ import { revalidatePath } from "next/cache";
 
 import { profileFields } from "@/lib/influencer-profile-form";
 import { requireRole } from "@/server/auth/session";
-import { saveOwnProfile } from "@/server/influencers/owner";
+import { getSettings } from "@/server/admin/settings";
+import { getOwnProfile, saveOwnProfile } from "@/server/influencers/owner";
 import { removeConnection } from "@/server/social/connections";
 import { isSocialProvider } from "@/server/social/providers";
 
 export type ProfileActionState = {
   errors?: Record<string, string>;
   saved?: boolean;
+  /** Toplam takipçi eşiğin altında: profil onaya gönderilmedi (#13). */
+  belowThreshold?: number;
 };
 
 /** Profili kaydeder; oturum, rol ve sahiplik sunucuda yeniden denetlenir. */
@@ -27,7 +30,11 @@ export async function saveProfile(
     profileFields(formData, formData.has("handle")),
   );
   if (result.status === "invalid") return { errors: result.errors };
-  return { saved: result.status === "saved" };
+  if (result.status !== "saved") return {};
+  const profile = await getOwnProfile(user.id);
+  return profile?.status === "draft"
+    ? { saved: true, belowThreshold: (await getSettings()).minFollowers }
+    : { saved: true };
 }
 
 /** Sosyal hesap bağlantısını kaldırır (#21); vitrindeki son sayı kalır, doğrulama düşer. */

@@ -13,14 +13,20 @@ const STATUS: Record<
   approved: { label: "Yayında", variant: "success" },
   pending: { label: "Onay bekliyor", variant: "warning" },
   rejected: { label: "Reddedildi", variant: "neutral" },
+  draft: { label: "Takipçi eşiği bekleniyor", variant: "warning" },
 };
 
 /** Influencer'ın Satıcı panelindeki profil ve paket özeti (#18). */
 export function InfluencerOverview({
   profile,
+  minFollowers,
 }: {
   profile: OwnProfile | null;
+  /** Yönetim ayarındaki takipçi eşiği (#13). */
+  minFollowers: number;
 }) {
+  const total =
+    profile?.platforms.reduce((sum, row) => sum + row.followers, 0) ?? 0;
   return (
     <div className="grid gap-6">
       <Card tone="white" className="grid gap-3">
@@ -49,6 +55,13 @@ export function InfluencerOverview({
                 Profili düzenle
               </Link>
             </div>
+            {profile.status === "draft" ? (
+              <p className="w-full text-[13px] text-muted">
+                Toplam takipçin {total.toLocaleString("tr-TR")}. Profilin onaya
+                gönderilmesi için en az {minFollowers.toLocaleString("tr-TR")}{" "}
+                takipçi gerekiyor. Takipçi sayını güncelle ya da hesabını bağla.
+              </p>
+            ) : null}
             {profile.status === "pending" ? (
               <p className="w-full text-[13px] text-muted">
                 Profilin yönetici onayından sonra vitrinde görünür.

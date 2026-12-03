@@ -1,9 +1,10 @@
-import { and, asc, eq, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { influencerPlatforms } from "@/db/schema/influencers";
 import { socialConnections } from "@/db/schema/social";
 import { influencerProfiles } from "@/db/schema/users";
+import { getSettings } from "@/server/admin/settings";
 
 import {
   PROVIDERS,
@@ -68,6 +69,8 @@ type Executor = Pick<typeof db, "select" | "insert" | "update">;
  * Bağlı hesapların doğrulanmış değerlerini profile yazar (#132): her bağlantının platform
  * satırı (adres, takipçi) API'deki değerle yazılır, profil `verified` olur. Yöneticinin hiç
  * incelemediği bekleyen profil otomatik onaylanır; yöneticinin reddettiği profil onaylanmaz.
+ * Takipçi eşiği (#13): toplam takipçi yönetim ayarının altındaysa bekleyen profil taslağa
+ * döner (kuyruğa girmez, otomatik onaylanmaz); eşik aşılınca taslak yeniden onaya düşer.
  * Profil yoksa bir şey yapmaz; profil kaydedilince yeniden çağrılır.
  */
 export async function applyConnections(executor: Executor, userId: string) {
@@ -112,7 +115,27 @@ export async function applyConnections(executor: Executor, userId: string) {
     .update(influencerProfiles)
     .set({ verified })
     .where(eq(influencerProfiles.id, profile.id));
-  if (verified)
+
+  const [sum] = await executor
+    .select({
+      total: sql<string>`coalesce(sum(${influencerPlatforms.followers}), 0)`,
+    })
+    .from(influencerPlatforms)
+    .where(eq(influencerPlatforms.profileId, profile.id));
+  const { minFollowers } = await getSettings(executor);
+  const enough = Number(sum?.total ?? 0) >= minFollowers;
+  // Onaylı ya da reddedilmiş profil eşik yüzünden değişmez; yalnız taslak ↔ bekliyor.
+  await executor
+    .update(influencerProfiles)
+    .set({ status: enough ? "pending" : "draft" })
+    .where(
+      and(
+        eq(influencerProfiles.id, profile.id),
+        eq(influencerProfiles.status, enough ? "draft" : "pending"),
+      ),
+    );
+
+  if (verified && enough)
     await executor
       .update(influencerProfiles)
       .set({ status: "approved" })

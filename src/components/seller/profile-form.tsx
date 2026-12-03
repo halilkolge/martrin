@@ -39,6 +39,7 @@ export function ProfileForm({
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
+  const [threshold, setThreshold] = useState<number>();
   const platformOf = new Map(profile?.platforms.map((p) => [p.platform, p]));
   const verified = new Map(
     connections
@@ -65,6 +66,7 @@ export function ProfileForm({
         const result = await saveProfile(formData);
         setErrors(result.errors ?? {});
         setSaved(Boolean(result.saved));
+        setThreshold(result.belowThreshold);
         if (result.saved) router.refresh();
       } catch {
         setErrors({ form: GENERIC_ERROR });
@@ -77,7 +79,13 @@ export function ProfileForm({
       {errors.form ? (
         <FormMessage tone="error">{errors.form}</FormMessage>
       ) : null}
-      {saved ? (
+      {saved && threshold !== undefined ? (
+        <FormMessage tone="error">
+          Profil kaydedildi ama henüz onaya gönderilmedi: toplam takipçin en az{" "}
+          {threshold.toLocaleString("tr-TR")} olmalı.
+        </FormMessage>
+      ) : null}
+      {saved && threshold === undefined ? (
         <FormMessage tone="success">Profil kaydedildi.</FormMessage>
       ) : null}
 
