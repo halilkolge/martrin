@@ -6,12 +6,21 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/components/ui/utils";
 import type { NavLink } from "@/lib/permissions";
 
-/** Satıcı panelinin menüsü: geniş ekranda solda dikey, dar ekranda içeriğin üstünde satır satır (#122). */
-export function SellerNav({ links }: { links: NavLink[] }) {
+/**
+ * Panel menüsü (satıcı #122, yönetim #134): geniş ekranda solda dikey, dar ekranda içeriğin
+ * üstünde satır satır. Yalnız kolaylıktır; koruma sayfalardaki requireRole'dadır.
+ */
+export function PanelNav({
+  links,
+  label = "Panel menüsü",
+}: {
+  links: NavLink[];
+  label?: string;
+}) {
   const pathname = usePathname();
   return (
     <nav
-      aria-label="Panel menüsü"
+      aria-label={label}
       className="px-4 pt-6 sm:px-8 lg:sticky lg:top-6 lg:self-start lg:px-0 lg:pt-8"
     >
       <ul className="flex flex-wrap gap-2 lg:grid">
