@@ -3,6 +3,11 @@
 import { requireRole } from "@/server/auth/session";
 import { saveSettings } from "@/server/admin/settings";
 import { reviewInfluencer } from "@/server/admin/influencer-queue";
+import {
+  changeRole,
+  setSuspended,
+  type UserActionResult,
+} from "@/server/admin/users";
 import { reviewSpace, type ReviewResult } from "@/server/admin/space-queue";
 
 export type ReviewActionState = {
@@ -63,4 +68,41 @@ export async function saveSettingsAction(
   });
   if (result.status === "invalid") return { errors: result.errors };
   return { changed: result.changed.length };
+}
+
+const USER_ACTION_ERRORS: Record<string, string> = {
+  self: "Kendi hesabında bu işlemi yapamazsın.",
+  last_admin:
+    "Son aktif yönetici kaldırılamaz. Önce başka bir kullanıcıyı yönetici yap.",
+  unchanged: "Değişiklik yok.",
+  not_found: "Kullanıcı bulunamadı.",
+  invalid: "Geçersiz işlem.",
+};
+
+export type UserActionState = { error?: string; done?: boolean };
+
+function userActionState(result: UserActionResult): UserActionState {
+  return result === "done"
+    ? { done: true }
+    : { error: USER_ACTION_ERRORS[result] ?? USER_ACTION_ERRORS.invalid };
+}
+
+/** Kullanıcının rolünü değiştirir (#135). Yalnız yönetici. */
+export async function changeRoleAction(
+  userId: string,
+  role: string,
+): Promise<UserActionState> {
+  const admin = await requireRole("/yonetim");
+  return userActionState(await changeRole(admin.id, userId, role));
+}
+
+/** Kullanıcıyı askıya alır ya da askıdan çıkarır (#135). Yalnız yönetici. */
+export async function setSuspendedAction(
+  userId: string,
+  suspend: boolean,
+): Promise<UserActionState> {
+  const admin = await requireRole("/yonetim");
+  return userActionState(
+    await setSuspended(admin.id, userId, suspend === true),
+  );
 }
