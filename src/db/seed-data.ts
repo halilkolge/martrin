@@ -290,3 +290,27 @@ export const SEED_COUNTS = {
     0,
   ),
 } as const;
+
+// İlanlar (#34): hayali markalar, prototipteki Briefs verisi. [e-posta, başlık, açıklama, şehir, kanallar, alt, üst (kuruş), kaç gün açık]
+export const briefRows = [
+  [
+    "yore@martrin.example",
+    "Ege'de yeni şube açılışları için yerel tanıtım",
+    "İzmir'deki yeni şubelerimizin açılışında iki hafta boyunca yerel görünürlük istiyoruz. Yemek içerikçileri ve şube çevresindeki açık hava alanları önceliğimiz.",
+    "İzmir",
+    ["instagram", "megalight", "avm_stand"],
+    15_000_000,
+    25_000_000,
+    30,
+  ],
+  [
+    "atlas@martrin.example",
+    "Yeni kulaklık serisi için teknoloji inceleme videoları",
+    "Yeni kulaklık serimiz için kutu açılışı ve uzun inceleme videoları arıyoruz. Teknoloji kategorisinde düzenli içerik üreten hesaplar başvurabilir.",
+    "Tüm Türkiye",
+    ["youtube", "tiktok"],
+    20_000_000,
+    40_000_000,
+    45,
+  ],
+] as const;

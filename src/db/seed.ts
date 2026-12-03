@@ -4,12 +4,16 @@ import { pathToFileURL } from "node:url";
 import { and, eq, sql as drizzleSql } from "drizzle-orm";
 
 import { db, sql } from "./client";
+import { addDays, todayInIstanbul } from "@/lib/availability";
+
+import { briefs } from "./schema/briefs";
 import { influencerPlatforms, packages } from "./schema/influencers";
 import { orderItems, orders } from "./schema/orders";
 import { spacePrices, spaces } from "./schema/spaces";
 import { influencerProfiles, users } from "./schema/users";
 import { seedTestUsers } from "./seed-test-users";
 import {
+  briefRows,
   profilePackages,
   profilePlatforms,
   profiles,
@@ -218,6 +222,39 @@ export async function seedDatabase(): Promise<void> {
           commissionRateBp: 1500,
         },
       ]);
+    }
+    for (const [
+      email,
+      title,
+      description,
+      city,
+      channels,
+      min,
+      max,
+      days,
+    ] of briefRows) {
+      const [author] = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, email));
+      if (!author) throw new Error(`Eksik kullanıcı: ${email}`);
+      const existing = await db
+        .select({ id: briefs.id })
+        .from(briefs)
+        .where(
+          and(eq(briefs.advertiserId, author.id), eq(briefs.title, title)),
+        );
+      if (!existing.length)
+        await db.insert(briefs).values({
+          advertiserId: author.id,
+          title,
+          description,
+          city,
+          channels: [...channels],
+          budgetMinKurus: min,
+          budgetMaxKurus: max,
+          deadline: addDays(todayInIstanbul(), days),
+        });
     }
     await seedTestUsers();
   } finally {

@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 const LINKS = [
   ["Reklam alanları", /\/alanlar$/],
   ["Influencer'lar", /\/influencerlar$/],
+  ["İlanlar & ihaleler", /\/ilanlar$/],
   ["Ücretler", /\/ucretler$/],
   ["Keşfet", /:\d+\/$/],
 ] as const;
@@ -26,6 +27,7 @@ test.describe("header gezinme", () => {
       "Keşfet",
       "Reklam alanları",
       "Influencer'lar",
+      "İlanlar & ihaleler",
       "Ücretler",
     ]);
     for (const [label, url] of LINKS) {
