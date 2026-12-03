@@ -14,7 +14,6 @@ import {
 
 const RESULT = {
   connected: "baglandi",
-  no_profile: "profil-yok",
   taken: "alinmis",
   disabled: "hata",
 } as const;

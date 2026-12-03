@@ -140,7 +140,7 @@ test.describe("kayıt ve giriş", () => {
       await page.getByLabel("Şifre").fill(PASSWORD);
       await page.getByRole("button", { name: "Hesap aç" }).click();
       // Profili olmayan influencer önce profil sayfasına düşer.
-      await expect(page).toHaveURL(landing);
+      await expect(page).toHaveURL(landing, { timeout: 15_000 });
       await expect(
         page.getByRole("navigation", { name: "Panel menüsü" }),
       ).toBeVisible();

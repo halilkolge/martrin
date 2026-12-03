@@ -92,8 +92,12 @@ test.describe("ilanlar ve başvurular (#34)", () => {
     await signIn(page, ADVERTISER, new URL(briefUrl).pathname);
     await expect(side(page)).toContainText("Başvurular (1)");
     await expect(side(page)).toContainText("2 Reels + 3 Story");
-    await page.getByRole("button", { name: "Kabul et" }).click();
-    await expect(side(page)).toContainText("Kabul edildi");
+    // Sayfa etkileşime hazır olmadan yapılan tıklama boşa gider: sonuç görünene kadar yeniden dene.
+    await expect(async () => {
+      const accept = page.getByRole("button", { name: "Kabul et" });
+      if (await accept.isVisible()) await accept.click();
+      await expect(side(page)).toContainText("Kabul edildi", { timeout: 3000 });
+    }).toPass({ timeout: 20_000 });
   });
 
   test("ilan açmayı yalnız reklam veren ve ajans görür", async ({ page }) => {

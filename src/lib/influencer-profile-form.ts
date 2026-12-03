@@ -177,3 +177,23 @@ export function formErrors(error: z.ZodError): Record<string, string> {
   }
   return result;
 }
+
+const TR_ASCII: Record<string, string> = {
+  ç: "c",
+  ğ: "g",
+  ı: "i",
+  ö: "o",
+  ş: "s",
+  ü: "u",
+};
+
+/** Bağlı hesabın kullanıcı adından Martrin kullanıcı adı önerir (#132); uymazsa boş döner. */
+export function suggestHandle(username: string | null | undefined): string {
+  const handle = (username ?? "")
+    .replace(/^@/, "")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[çğıöşü]/g, (char) => TR_ASCII[char] ?? "")
+    .replace(/[^a-z0-9._]/g, "")
+    .slice(0, 30);
+  return HANDLE_PATTERN.test(handle) ? handle : "";
+}

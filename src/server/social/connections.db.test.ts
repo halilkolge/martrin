@@ -98,6 +98,26 @@ afterEach(() => {
   replies = [];
 });
 
+async function profileState(userId: string) {
+  const [row] = await db
+    .select({
+      status: influencerProfiles.status,
+      verified: influencerProfiles.verified,
+    })
+    .from(influencerProfiles)
+    .where(eq(influencerProfiles.userId, userId));
+  return row;
+}
+
+function noPlatforms() {
+  return Object.fromEntries(
+    SOCIAL_PLATFORMS.map((p) => [
+      p,
+      { enabled: false, url: "", followers: "" },
+    ]),
+  ) as ProfileFormInput["platforms"];
+}
+
 async function followersOnProfile(userId: string) {
   const [row] = await db
     .select({
@@ -142,12 +162,75 @@ describe("sosyal hesap bağlama", () => {
         lastError: null,
       }),
     ]);
+    // İncelenmemiş bekleyen profil bağlantıyla onaylanır ve doğrulanmış olur (#132).
+    expect(await profileState(ids.withProfile)).toEqual({
+      status: "approved",
+      verified: true,
+    });
   });
 
-  it("profili olmayan kullanıcıyı ve başkasına bağlı hesabı reddeder", async () => {
+  it("profili olmayan kullanıcı bağlar; profil kaydında API değerleri gelir ve onaylanır", async () => {
+    replies = [tokens("erisim-5", "yenileme-5"), channel("UC-test-2", "12000")];
     expect(
       await connectAccount(ids.noProfile, "youtube", "kod", REDIRECT),
-    ).toBe("no_profile");
+    ).toBe("connected");
+    expect(await profileState(ids.noProfile)).toBeUndefined();
+
+    // Form bu platformu göndermese de API'deki satır yazılır.
+    const result = await saveOwnProfile(ids.noProfile, {
+      handle: `yeni${randomUUID().slice(0, 8)}`,
+      city: "İzmir",
+      niche: "Teknoloji",
+      gender: "male",
+      bio: "Yeni profil.",
+      skills: [],
+      platforms: noPlatforms(),
+    });
+    expect(result.status).toBe("saved");
+    expect(await followersOnProfile(ids.noProfile)).toEqual({
+      followers: 12_000,
+      url: "https://www.youtube.com/channel/UC-test-2",
+    });
+    expect(await profileState(ids.noProfile)).toEqual({
+      status: "approved",
+      verified: true,
+    });
+    // Sonraki testlerin günlük güncellemesine karışmasın.
+    expect(await removeConnection(ids.noProfile, "youtube")).toBe("removed");
+  });
+
+  it("yöneticinin reddettiği profil bağlantıyla onaylanmaz", async () => {
+    const [profile] = await db
+      .update(influencerProfiles)
+      .set({ status: "rejected", reviewedAt: new Date(), verified: false })
+      .where(eq(influencerProfiles.userId, ids.other))
+      .returning({ id: influencerProfiles.id });
+    expect(profile).toBeDefined();
+    replies = [tokens("erisim-6", "yenileme-6"), channel("UC-test-3", "5000")];
+    expect(await connectAccount(ids.other, "youtube", "kod", REDIRECT)).toBe(
+      "connected",
+    );
+    expect(await profileState(ids.other)).toEqual({
+      status: "rejected",
+      verified: true,
+    });
+    // Düzenlenip yeniden onaya düşen profil de yönetici kararını bekler.
+    await saveOwnProfile(ids.other, {
+      city: "İstanbul",
+      niche: "Teknoloji",
+      gender: "female",
+      bio: "Düzeltildi.",
+      skills: [],
+      platforms: noPlatforms(),
+    });
+    expect(await profileState(ids.other)).toEqual({
+      status: "pending",
+      verified: true,
+    });
+    expect(await removeConnection(ids.other, "youtube")).toBe("removed");
+  });
+
+  it("başkasına bağlı hesabı reddeder", async () => {
     replies = [tokens("erisim-2", "yenileme-2"), channel("UC-test-1", "45000")];
     expect(await connectAccount(ids.other, "youtube", "kod", REDIRECT)).toBe(
       "taken",
@@ -199,10 +282,14 @@ describe("sosyal hesap bağlama", () => {
     expect(view?.followers).toBe(46_000);
   });
 
-  it("bağlantı kaldırılır; başkasınınki kaldırılamaz", async () => {
+  it("bağlantı kaldırılır, doğrulanmış rozeti düşer, onay kalır; başkasınınki kaldırılamaz", async () => {
     expect(await removeConnection(ids.other, "youtube")).toBe("not_found");
     expect(await removeConnection(ids.withProfile, "youtube")).toBe("removed");
     expect(await listConnections(ids.withProfile)).toEqual([]);
+    expect(await profileState(ids.withProfile)).toEqual({
+      status: "approved",
+      verified: false,
+    });
   });
 });
 
