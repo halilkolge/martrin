@@ -5,12 +5,17 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 const PREFIX = "v1";
 
-/** Ortamdaki şifreleme anahtarı; yoksa ya da 32 bayt değilse null (özellik kapalı). */
-export function tokenKey(): Buffer | null {
-  const raw = process.env.SOCIAL_TOKEN_KEY;
+/** Ortamdaki 32 baytlık anahtar (base64); yoksa ya da boyu yanlışsa null (özellik kapalı). */
+export function keyFromEnv(name: string): Buffer | null {
+  const raw = process.env[name];
   if (!raw) return null;
   const key = Buffer.from(raw, "base64");
   return key.length === 32 ? key : null;
+}
+
+/** Sosyal medya anahtarlarının şifreleme anahtarı. IBAN ayrı anahtar kullanır (#141). */
+export function tokenKey(): Buffer | null {
+  return keyFromEnv("SOCIAL_TOKEN_KEY");
 }
 
 function requireKey(key: Buffer | null): Buffer {
